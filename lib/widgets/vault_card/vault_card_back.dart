@@ -3,7 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import '../../models/perfume.dart';
 import '../../models/vault_item.dart';
-import '../../services/perfumes_service.dart';
+import '../../services/perfume_loader.dart';
 
 class VaultCardBack extends StatefulWidget {
   final VaultItem item;
@@ -18,8 +18,6 @@ class VaultCardBack extends StatefulWidget {
 }
 
 class _VaultCardBackState extends State<VaultCardBack> {
-  final PerfumesService _perfumesService = PerfumesService();
-
   // Guardamos el Future para no repetir la lectura en cada rebuild
   late Future<Perfume?> _perfumeFuture;
 
@@ -29,7 +27,11 @@ class _VaultCardBackState extends State<VaultCardBack> {
   @override
   void initState() {
     super.initState();
-    _perfumeFuture = _perfumesService.getPerfumeById(widget.item.perfumeId);
+    // Al abrir el armario, todas las tarjetas piden su perfume a la vez. En
+    // vez de N peticiones sin control, van por la cola compartida con
+    // prioridad de fondo: como mucho 4 a la vez, con reintentos, y cediendo
+    // el paso si el usuario abre una ficha mientras tanto.
+    _perfumeFuture = PerfumeLoader.forVault(widget.item.perfumeId);
   }
 
   @override
@@ -37,7 +39,7 @@ class _VaultCardBackState extends State<VaultCardBack> {
     super.didUpdateWidget(oldWidget);
     // La lista puede reutilizar esta tarjeta para otro perfume
     if (oldWidget.item.perfumeId != widget.item.perfumeId) {
-      _perfumeFuture = _perfumesService.getPerfumeById(widget.item.perfumeId);
+      _perfumeFuture = PerfumeLoader.forVault(widget.item.perfumeId);
     }
   }
 
