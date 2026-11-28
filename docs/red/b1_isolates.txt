@@ -1,0 +1,85 @@
+# Esperar vs calcular: hilo principal, Isolate.run e isolate cancelable
+
+Móvil Android, `flutter run --profile`, pestaña Isolates → Ejecutar todo
+(28-nov-2026). 993 perfumes por copia del catálogo.
+
+## Traza
+
+17:02:04.166  +05452ms  #r001  inicio GET /catalogo?copias=1 (intento 1)
+17:02:04.474  +05759ms  #r001  fin red 200 (304 ms, 278 KB)
+17:02:04.477  +05763ms  #r001  decodificando (Hilo principal)
+17:02:04.844  +06130ms  #r001  resultado: Hilo principal ×1: red 312 ms, decodificación 65 ms, 278 KB, 993 perfumes, 2 fotogramas lentos (peor 76.4 ms), hueco máx. 65 ms
+17:02:04.846  +06132ms  #r002  inicio GET /catalogo?copias=1 (intento 1)
+17:02:04.959  +06245ms  #r002  fin red 200 (113 ms, 278 KB)
+17:02:04.964  +06250ms  #r002  decodificando (Isolate.run)
+17:02:05.412  +06698ms  #r002  resultado: Isolate.run ×1: red 113 ms, decodificación 146 ms, 278 KB, 993 perfumes, 2 fotogramas lentos (peor 56.6 ms), hueco máx. 14 ms
+17:02:05.413  +06699ms  #r003  inicio GET /catalogo?copias=1 (intento 1)
+17:02:05.499  +06785ms  #r003  fin red 200 (86 ms, 278 KB)
+17:02:05.501  +06787ms  #r003  decodificando (Isolate cancelable)
+17:02:05.502  +06788ms  #r003  isolate: lanzado
+17:02:05.618  +06904ms  #r003  isolate: resultado recibido
+17:02:05.618  +06904ms  #r003  isolate: onExit recibido
+17:02:05.619  +06905ms  #r003  puertos abiertos: 0
+17:02:05.918  +07204ms  #r003  resultado: Isolate cancelable ×1: red 87 ms, decodificación 117 ms, 278 KB, 993 perfumes, 3 fotogramas lentos (peor 41.3 ms), hueco máx. 25 ms
+17:02:05.919  +07205ms  #r004  inicio GET /catalogo?copias=5 (intento 1)
+17:02:06.133  +07419ms  #r004  fin red 200 (213 ms, 1397 KB)
+17:02:06.138  +07424ms  #r004  decodificando (Hilo principal)
+17:02:06.633  +07919ms  #r004  resultado: Hilo principal ×5: red 214 ms, decodificación 194 ms, 1397 KB, 4965 perfumes, 1 fotogramas lentos (peor 208.0 ms), hueco máx. 196 ms
+17:02:06.634  +07920ms  #r005  inicio GET /catalogo?copias=5 (intento 1)
+17:02:06.840  +08126ms  #r005  fin red 200 (206 ms, 1397 KB)
+17:02:06.846  +08131ms  #r005  decodificando (Isolate.run)
+17:02:07.472  +08758ms  #r005  resultado: Isolate.run ×5: red 206 ms, decodificación 324 ms, 1397 KB, 4965 perfumes, 0 fotogramas lentos (peor 14.2 ms), hueco máx. 16 ms
+17:02:07.472  +08758ms  #r006  inicio GET /catalogo?copias=5 (intento 1)
+17:02:07.702  +08988ms  #r006  fin red 200 (229 ms, 1397 KB)
+17:02:07.707  +08993ms  #r006  decodificando (Isolate cancelable)
+17:02:07.741  +09027ms  #r006  isolate: lanzado
+17:02:08.054  +09340ms  #r006  isolate: resultado recibido
+17:02:08.055  +09341ms  #r006  isolate: onExit recibido
+17:02:08.055  +09341ms  #r006  puertos abiertos: 0
+17:02:08.356  +09642ms  #r006  resultado: Isolate cancelable ×5: red 229 ms, decodificación 347 ms, 1397 KB, 4965 perfumes, 2 fotogramas lentos (peor 38.7 ms), hueco máx. 42 ms
+17:02:08.356  +09642ms  #r007  inicio GET /catalogo?copias=10 (intento 1)
+17:02:08.833  +10119ms  #r007  fin red 200 (476 ms, 2797 KB)
+17:02:08.843  +10129ms  #r007  decodificando (Hilo principal)
+17:02:09.540  +10826ms  #r007  resultado: Hilo principal ×10: red 477 ms, decodificación 396 ms, 2797 KB, 9930 perfumes, 1 fotogramas lentos (peor 418.9 ms), hueco máx. 396 ms
+17:02:09.541  +10827ms  #r008  inicio GET /catalogo?copias=10 (intento 1)
+17:02:10.004  +11290ms  #r008  fin red 200 (462 ms, 2797 KB)
+17:02:10.014  +11300ms  #r008  decodificando (Isolate.run)
+17:02:10.941  +12227ms  #r008  resultado: Isolate.run ×10: red 463 ms, decodificación 626 ms, 2797 KB, 9930 perfumes, 1 fotogramas lentos (peor 18.7 ms), hueco máx. 18 ms
+17:02:10.942  +12228ms  #r009  inicio GET /catalogo?copias=10 (intento 1)
+17:02:11.252  +12538ms  #r009  fin red 200 (310 ms, 2797 KB)
+17:02:11.262  +12548ms  #r009  decodificando (Isolate cancelable)
+17:02:11.278  +12564ms  #r009  isolate: lanzado
+17:02:11.881  +13167ms  #r009  isolate: resultado recibido
+17:02:11.882  +13168ms  #r009  isolate: onExit recibido
+17:02:11.882  +13168ms  #r009  puertos abiertos: 0
+17:02:12.183  +13469ms  #r009  resultado: Isolate cancelable ×10: red 310 ms, decodificación 619 ms, 2797 KB, 9930 perfumes, 3 fotogramas lentos (peor 40.5 ms), hueco máx. 33 ms
+17:02:12.183  +13469ms  #r010  inicio GET /catalogo?copias=20 (intento 1)
+17:02:12.949  +14234ms  #r010  fin red 200 (764 ms, 5605 KB)
+17:02:12.966  +14252ms  #r010  decodificando (Hilo principal)
+17:02:14.034  +15320ms  #r010  resultado: Hilo principal ×20: red 765 ms, decodificación 766 ms, 5605 KB, 19860 perfumes, 1 fotogramas lentos (peor 809.5 ms), hueco máx. 767 ms
+17:02:14.035  +15320ms  #r011  inicio GET /catalogo?copias=20 (intento 1)
+17:02:14.811  +16097ms  #r011  fin red 200 (775 ms, 5605 KB)
+17:02:14.828  +16114ms  #r011  decodificando (Isolate.run)
+17:02:16.356  +17642ms  #r011  resultado: Isolate.run ×20: red 776 ms, decodificación 1226 ms, 5605 KB, 19860 perfumes, 1 fotogramas lentos (peor 45.0 ms), hueco máx. 19 ms
+17:02:16.356  +17642ms  #r012  inicio GET /catalogo?copias=20 (intento 1)
+17:02:17.025  +18311ms  #r012  fin red 200 (668 ms, 5605 KB)
+17:02:17.044  +18330ms  #r012  decodificando (Isolate cancelable)
+17:02:17.063  +18349ms  #r012  isolate: lanzado
+17:02:18.247  +19533ms  #r012  isolate: resultado recibido
+17:02:18.248  +19534ms  #r012  isolate: onExit recibido
+17:02:18.248  +19534ms  #r012  puertos abiertos: 0
+17:02:18.548  +19834ms  #r012  resultado: Isolate cancelable ×20: red 668 ms, decodificación 1203 ms, 5605 KB, 19860 perfumes, 2 fotogramas lentos (peor 59.0 ms), hueco máx. 23 ms
+17:02:18.549  +19835ms  #lab  resumen de 12 mediciones:
+17:02:18.549  +19835ms  #lab  | modo               | copias |     KB | red ms | decodif ms | lentos | peor (ms) | hueco ms |
+17:02:18.550  +19836ms  #lab  | Hilo principal     |      1 |    278 |     312 |         65 |      2 |      76.4 |       65 |
+17:02:18.550  +19836ms  #lab  | Isolate.run        |      1 |    278 |     113 |        146 |      2 |      56.6 |       14 |
+17:02:18.550  +19836ms  #lab  | Isolate cancelable |      1 |    278 |      87 |        117 |      3 |      41.3 |       25 |
+17:02:18.550  +19836ms  #lab  | Hilo principal     |      5 |   1397 |     214 |        194 |      1 |     208.0 |      196 |
+17:02:18.550  +19836ms  #lab  | Isolate.run        |      5 |   1397 |     206 |        324 |      0 |      14.2 |       16 |
+17:02:18.551  +19836ms  #lab  | Isolate cancelable |      5 |   1397 |     229 |        347 |      2 |      38.7 |       42 |
+17:02:18.551  +19837ms  #lab  | Hilo principal     |     10 |   2797 |     477 |        396 |      1 |     418.9 |      396 |
+17:02:18.551  +19837ms  #lab  | Isolate.run        |     10 |   2797 |     463 |        626 |      1 |      18.7 |       18 |
+17:02:18.551  +19837ms  #lab  | Isolate cancelable |     10 |   2797 |     310 |        619 |      3 |      40.5 |       33 |
+17:02:18.551  +19837ms  #lab  | Hilo principal     |     20 |   5605 |     765 |        766 |      1 |     809.5 |      767 |
+17:02:18.551  +19837ms  #lab  | Isolate.run        |     20 |   5605 |     776 |       1226 |      1 |      45.0 |       19 |
+17:02:18.551  +19837ms  #lab  | Isolate cancelable |     20 |   5605 |     668 |       1203 |      2 |      59.0 |       23 |

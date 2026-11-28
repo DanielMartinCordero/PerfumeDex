@@ -72,7 +72,8 @@ Cuando ya no haga falta: `firebase functions:delete catalogoHttp`.
 
 ### Resultados (28-nov-2026, móvil Android, `flutter run --profile`)
 
-Pestaña Isolates → Ejecutar todo. 993 perfumes por copia.
+Pestaña Isolates → Ejecutar todo. 993 perfumes por copia. Traza completa:
+`b1_isolates.txt`.
 
 | Modo | Copias | KB | Red (ms) | Decodificación (ms) | Fotogramas lentos | Peor fotograma (ms) | Hueco máx. animación (ms) |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -98,13 +99,14 @@ Pestaña Isolates → Ejecutar todo. 993 perfumes por copia.
   porque es UN fotograma gigante: durante esos 800 ms no se pinta nada. Por
   eso el número de fotogramas lentos, solo, engaña, y hay que mirar el peor
   fotograma o el hueco.
-- **Isolate: la animación no se entera.** El hueco máximo se queda en 14-25 ms
+- **Isolate: la animación no se entera.** El hueco máximo se queda en 14-42 ms
   (uno o dos fotogramas normales, de 16,7 ms) sea cual sea el tamaño, incluso
-  con 5,6 MB. Los pocos fotogramas lentos (40-60 ms) son de cuando llega el
-  resultado y se pinta la tarjeta nueva, no del cálculo.
+  con 5,6 MB. Los pocos fotogramas lentos que quedan (40-60 ms) son de cuando
+  el hilo principal recibe la lista copiada y se repinta la tarjeta nueva, no
+  del cálculo.
 - **Pero el isolate tarda más en total: ~1,6 veces** (766 → 1226 ms con 20
-  copias). Es el coste de copiar: el texto viaja al isolate y los 19 860
-  objetos vuelven copiados al hilo principal. Mover el trabajo a otro hilo no
+  copias). Es el coste de arrancar el isolate y de copiar: el texto viaja al
+  isolate y los 19 860 objetos vuelven copiados al hilo principal. Mover el trabajo a otro hilo no
   lo hace más rápido; hace que la interfaz no lo pague.
 - **Con respuestas pequeñas no compensa tanto**: con 1 copia, el hilo
   principal tarda 65 ms (unos 4 fotogramas perdidos, un tirón pequeño) y el
@@ -117,6 +119,12 @@ Pestaña Isolates → Ejecutar todo. 993 perfumes por copia.
   TLS); las demás reutilizaron la del `http.Client` compartido.
 - **El isolate cancelable termina limpio**: en las 4 ejecuciones la traza
   dice `resultado recibido → onExit recibido → puertos abiertos: 0`.
+- **Cancelado a mitad** (`b1_cancelacion.txt`, ×20): cancelado 0,6 s después
+  de lanzarlo (completo tarda ~1,2 s), el resultado no llega y la traza dice
+  `cancelado → kill enviado → onExit recibido (isolate terminado) → puertos
+  abiertos: 0`. `cancel()` espera el aviso de `onExit` (máx. 2 s) antes de
+  cerrar los puertos: si los cerrara antes, ese aviso no podría llegar y no
+  quedaría demostrado que el isolate murió.
 
 Tamaño de la respuesta de `/catalogo` (993 perfumes en el índice): ~278 KB
 con 1 copia y ~5,5 MB con 20 copias.
