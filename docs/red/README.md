@@ -200,7 +200,7 @@ Ojo con el timeout: solo deja de **esperar** en el móvil. La petición ya
 salió y el servidor la sigue atendiendo: reintentar tras un timeout puede
 duplicar trabajo en el servidor.
 
-### Resultados (28-nov-2026, consola contra la función desplegada)
+### Resultados (28-nov-2026, consola contra la función desplegada; regenerados tras integrar la cola en la app)
 
 48 peticiones a `/perfume/<id>?retraso=300`, función ya caliente (antes de
 medir se piden una vez los 48 perfumes, para que ni el arranque en frío ni la
@@ -208,19 +208,19 @@ primera lectura de Firestore entren en la medición). Fichero: `b2_pool_k.txt`.
 
 | K  | rep 1 (ms) | rep 2 (ms) | rep 3 (ms) | mediana (ms) | ideal 48·300/K (ms) | lo que tardó cada petición (mediana) |
 |----|-----------:|-----------:|-----------:|-------------:|--------------------:|-------------------------------------:|
-| 1  | 15300 | 15315 | 15360 | **15315** | 14400 | 317 ms |
-| 4  |  4298 |  4250 |  4251 |  **4251** |  3600 | 353 ms |
-| 8  |  2123 |  2147 |  2122 |  **2123** |  1800 | 318 ms |
-| 16 |  1862 |  1856 |  1858 |  **1858** |   900 | 606 ms |
+| 1  | 15171 | 15190 | 15201 | **15190** | 14400 | 315 ms |
+| 4  |  3864 |  3791 |  3806 |  **3806** |  3600 | 315 ms |
+| 8  |  2181 |  2124 |  2119 |  **2124** |  1800 | 314 ms |
+| 16 |  1861 |  1858 |  1861 |  **1861** |   900 | 607 ms |
 
 **Lectura de la curva.**
 
-- De K=1 a K=8 se cumple la regla: cada vez que se dobla K, el total baja a
-  la mitad (15,3 s → 4,3 s → 2,1 s). Lo que sobra respecto al ideal es la
-  latencia de cada petición (~17 ms de ida y vuelta sobre los 300 ms del
-  servidor).
+- De K=1 a K=8 se cumple la regla: el total baja en proporción a K
+  (15,2 s → 3,8 s → 2,1 s; de 1 a 4 entre 4, de 4 a 8 entre 2). Lo que sobra
+  respecto al ideal es la latencia de cada petición (~15 ms de ida y vuelta
+  sobre los 300 ms del servidor).
 - De K=8 a K=16 casi no mejora (2,1 s → 1,9 s). La traza lo explica: con
-  K=16 cada petición tarda ~606 ms, el doble de los 300 ms del servidor. Las
+  K=16 cada petición tarda ~607 ms, el doble de los 300 ms del servidor. Las
   peticiones salen a la vez del móvil, pero **el servidor no las atiende a la
   vez**: la mitad espera a que acabe la otra mitad. Aunque la función está
   configurada con `concurrency=16`, en la práctica atiende unas 8 a la vez
@@ -230,18 +230,18 @@ primera lectura de Firestore entren en la medición). Fichero: `b2_pool_k.txt`.
 
 **Reintentos** (`b2_reintentos.txt`): 12 peticiones con K=4; las de índice 0,
 4 y 8 llevan `fallos=2`. Las 12 acaban `terminada`; las tres provocadas con 3
-intentos. Total 1843 ms. Traza de una de ellas:
+intentos. Total 1691 ms. Traza de una de ellas:
 
 ```
-16:53:41.572  +00000ms  #r1251  [enCola]  encolada
-16:53:41.572  +00000ms  #r1251  [enCurso]  trabajador 1, intento 1
-16:53:41.788  +00215ms  #r1251  [fallida]  intento 1 falló (HTTP 503)
-16:53:41.788  +00215ms  #r1251  [esperandoReintento]  esperando reintento 1 en 200 ms
-16:53:41.990  +00417ms  #r1251  [enCurso]  trabajador 1, intento 2
-16:53:42.208  +00635ms  #r1251  [fallida]  intento 2 falló (HTTP 503)
-16:53:42.208  +00635ms  #r1251  [esperandoReintento]  esperando reintento 2 en 400 ms
-16:53:42.619  +01045ms  #r1251  [enCurso]  trabajador 1, intento 3
-16:53:42.872  +01299ms  #r1251  [terminada]  tras 3 intento(s)
+18:02:26.926  +00000ms  #r1251  [enCola]  encolada
+18:02:26.926  +00000ms  #r1251  [enCurso]  trabajador 1, intento 1
+18:02:27.145  +00219ms  #r1251  [fallida]  intento 1 falló (HTTP 503)
+18:02:27.145  +00219ms  #r1251  [esperandoReintento]  esperando reintento 1 en 200 ms
+18:02:27.348  +00422ms  #r1251  [enCurso]  trabajador 1, intento 2
+18:02:27.562  +00636ms  #r1251  [fallida]  intento 2 falló (HTTP 503)
+18:02:27.562  +00636ms  #r1251  [esperandoReintento]  esperando reintento 2 en 400 ms
+18:02:27.979  +01052ms  #r1251  [enCurso]  trabajador 1, intento 3
+18:02:28.195  +01269ms  #r1251  [terminada]  tras 3 intento(s)
 ```
 
 ## 3. Peticiones duplicadas
@@ -266,18 +266,25 @@ Medición: `POST /contador/reset`, 100 ejecuciones con 100 perfumes distintos
 duplicadas = Σ(n−1). También se cuentan en el móvil (peticiones HTTP
 enviadas − perfumes pedidos).
 
-### Resultados (28-nov-2026)
+### Resultados (28-nov-2026, regenerados con el repositorio actual)
 
 | | Llamadas en el servidor | Duplicadas (servidor, Σ(n−1)) | Peticiones HTTP enviadas (móvil) | Duplicadas (móvil) | Peticiones reutilizadas | Tiempo total |
 |---|---:|---:|---:|---:|---:|---:|
-| **Antes** (sin protección) | 200 | **100** | 200 | **100** | 0 | 17 578 ms |
-| **Después** (con protección) | 100 | **0** | 100 | **0** | 100 | 11 682 ms |
+| **Antes** (sin protección) | 200 | **100** | 200 | **100** | 0 | 15 659 ms |
+| **Después** (con protección) | 100 | **0** | 100 | **0** | 100 | 11 823 ms |
 
 En las 100 ejecuciones sin protección, las dos pantallas lanzaron cada vez su
 propia petición: 100 duplicadas, contadas igual en el servidor y en el móvil.
 Con la protección, la segunda pantalla reutilizó siempre la petición en curso
 de la primera: 0 duplicadas en 100 ejecuciones, y al acabar no quedó ninguna
-petición colgada en el mapa (`Peticiones en curso al acabar: 0`). Además
+petición colgada en el mapa (`Peticiones en curso al acabar: 0`).
+
+En `b3_duplicados_despues.txt` cada una de las 100 ejecuciones deja una línea
+como esta (la ficha lanza la petición `#r206` y el armario la reutiliza):
+
+```
+18:00:18.325  +00000ms  #r206  [compartida]  armario reutiliza la petición en curso #r206 (perfume 485)
+``` Además
 tarda menos, porque el servidor recibe la mitad de trabajo.
 
 ## 4. Cola con prioridad y anti-inanición
@@ -314,18 +321,18 @@ reordenarlo cada vez. Con pocas pendientes es más simple recorrer la lista.
 - El fondo, con aging, espera como mucho ≈ `maxEsperaFondo` + lo que tarde la
   tarea en curso.
 
-### Resultados (28-nov-2026, K=1)
+### Resultados (28-nov-2026, K=1, regenerados tras integrar la cola en la app)
 
 **El usuario adelanta al fondo** (`b4_prioridad.txt`): 8 de fondo en t=0 y 3
 de usuario en t=100 ms (retraso 400 ms). Orden en que empezaron:
 
 ```
-F#r1588 → U#r1596 → U#r1597 → U#r1598 → F#r1589 → … → F#r1595
+F#r002 → U#r010 → U#r011 → U#r012 → F#r003 → … → F#r009
 ```
 
 La primera de fondo ya estaba en curso (no se interrumpe); en cuanto quedó el
 hueco libre entraron las tres del usuario, por delante de las 7 de fondo que
-esperaban. Espera del usuario: media 728 ms, máxima 1144 ms.
+esperaban. Espera del usuario: media 721 ms, máxima 1139 ms.
 
 **Inanición y aging** (`b4_aging_off.txt`, `b4_aging_on.txt`): 4 de fondo en
 t=0; el usuario encola una cada 150 ms durante 6 s (retraso 300 ms).
@@ -333,18 +340,18 @@ t=0; el usuario encola una cada 150 ms durante 6 s (retraso 300 ms).
 | Tarea de fondo | Aging OFF: empezó en | Aging ON: empezó en |
 |---|---:|---:|
 | 1.ª | 0 ms | 0 ms |
-| 2.ª | 12 825 ms | 1 581 ms |
-| 3.ª | 13 143 ms | 3 170 ms |
-| 4.ª | 13 485 ms | 4 773 ms |
-| Espera máxima del fondo | 13 485 ms | 4 773 ms |
+| 2.ª | 12 674 ms | 1 588 ms |
+| 3.ª | 12 996 ms | 3 172 ms |
+| 4.ª | 13 313 ms | 4 758 ms |
+| Espera máxima del fondo | 13 313 ms | 4 758 ms |
 
 Sin aging, el fondo no volvió a salir hasta que el usuario dejó de pedir
-(t≈6,1 s) **y** se vació toda la cola del usuario (t≈12,8 s): inanición. Con
+(t≈6,1 s) **y** se vació toda la cola del usuario (t≈12,7 s): inanición. Con
 aging salió una de fondo cada ~1,6 s (1,5 s de `maxEsperaFondo` más lo que
 quedaba de la petición en curso), también mientras el usuario seguía pidiendo.
 
 Nota: en este experimento el usuario pide más rápido de lo que el servidor
 responde (una cada 150 ms, y cada una tarda ~320 ms), así que su propia cola
-crece sin parar y su espera máxima sube igualmente (6,6 s sin aging, 7,4 s
+crece sin parar y su espera máxima sube igualmente (6,4 s sin aging, 7,4 s
 con aging). Con aging el usuario cedió 3 huecos en total al fondo, ~1 s más
 de espera para él, a cambio de que el fondo no se quede parado 13 s.

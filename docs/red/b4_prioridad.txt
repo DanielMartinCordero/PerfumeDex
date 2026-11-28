@@ -4,65 +4,65 @@ K=1, aging=sí (maxEsperaFondo=1500 ms), retraso=400 ms
 8 de fondo encoladas en t=0; 3 de usuario en t=100 ms.
 
 Orden en que empezaron:
-F#r1588 → U#r1596 → U#r1597 → U#r1598 → F#r1589 → F#r1590 → F#r1591 → F#r1592 → F#r1593 → F#r1594 → F#r1595
+F#r002 → U#r010 → U#r011 → U#r012 → F#r003 → F#r004 → F#r005 → F#r006 → F#r007 → F#r008 → F#r009
 
-usuario: 3 tareas, espera media 728 ms, máxima 1144 ms
-fondo: 8 tareas, espera media 2547 ms, máxima 4162 ms
+usuario: 3 tareas, espera media 721 ms, máxima 1139 ms
+fondo: 8 tareas, espera media 2556 ms, máxima 4178 ms
 
 ## Traza
 
-16:54:12.827  +00000ms  #r1588  [fondo/enCola]  encolada (pendientes: 1)
-16:54:12.827  +00000ms  #r1588  [fondo/enCurso]  empieza tras esperar 0 ms · turno
-16:54:12.827  +00000ms  #r1588  inicio GET /perfume/485?retraso=400 (intento 1)
-16:54:12.828  +00000ms  #r1589  [fondo/enCola]  encolada (pendientes: 1)
-16:54:12.828  +00000ms  #r1590  [fondo/enCola]  encolada (pendientes: 2)
-16:54:12.828  +00000ms  #r1591  [fondo/enCola]  encolada (pendientes: 3)
-16:54:12.828  +00000ms  #r1592  [fondo/enCola]  encolada (pendientes: 4)
-16:54:12.828  +00000ms  #r1593  [fondo/enCola]  encolada (pendientes: 5)
-16:54:12.828  +00000ms  #r1594  [fondo/enCola]  encolada (pendientes: 6)
-16:54:12.828  +00000ms  #r1595  [fondo/enCola]  encolada (pendientes: 7)
-16:54:12.931  +00103ms  #r1596  [usuario/enCola]  encolada (pendientes: 8)
-16:54:12.931  +00103ms  #r1597  [usuario/enCola]  encolada (pendientes: 9)
-16:54:12.931  +00103ms  #r1598  [usuario/enCola]  encolada (pendientes: 10)
-16:54:13.242  +00415ms  #r1588  fin red 200 (414 ms, 0 KB)
-16:54:13.242  +00415ms  #r1588  [fondo/hecha]  termina (415 ms en curso)
-16:54:13.242  +00415ms  #r1596  [usuario/enCurso]  empieza tras esperar 312 ms · prioridad (adelanta al fondo)
-16:54:13.243  +00415ms  #r1596  inicio GET /perfume/219?retraso=400 (intento 1)
-16:54:13.660  +00832ms  #r1596  fin red 200 (416 ms, 0 KB)
-16:54:13.660  +00832ms  #r1596  [usuario/hecha]  termina (417 ms en curso)
-16:54:13.660  +00832ms  #r1597  [usuario/enCurso]  empieza tras esperar 729 ms · prioridad (adelanta al fondo)
-16:54:13.660  +00832ms  #r1597  inicio GET /perfume/210?retraso=400 (intento 1)
-16:54:14.075  +01247ms  #r1597  fin red 200 (415 ms, 0 KB)
-16:54:14.075  +01247ms  #r1597  [usuario/hecha]  termina (415 ms en curso)
-16:54:14.075  +01247ms  #r1598  [usuario/enCurso]  empieza tras esperar 1144 ms · prioridad (adelanta al fondo)
-16:54:14.075  +01247ms  #r1598  inicio GET /perfume/1825?retraso=400 (intento 1)
-16:54:14.491  +01664ms  #r1598  fin red 200 (416 ms, 0 KB)
-16:54:14.492  +01664ms  #r1598  [usuario/hecha]  termina (416 ms en curso)
-16:54:14.492  +01664ms  #r1589  [fondo/enCurso]  empieza tras esperar 1663 ms · turno
-16:54:14.492  +01664ms  #r1589  inicio GET /perfume/707?retraso=400 (intento 1)
-16:54:14.909  +02081ms  #r1589  fin red 200 (417 ms, 0 KB)
-16:54:14.909  +02081ms  #r1589  [fondo/hecha]  termina (418 ms en curso)
-16:54:14.909  +02081ms  #r1590  [fondo/enCurso]  empieza tras esperar 2081 ms · turno
-16:54:14.909  +02082ms  #r1590  inicio GET /perfume/704?retraso=400 (intento 1)
-16:54:15.324  +02496ms  #r1590  fin red 200 (414 ms, 1 KB)
-16:54:15.324  +02496ms  #r1590  [fondo/hecha]  termina (415 ms en curso)
-16:54:15.324  +02496ms  #r1591  [fondo/enCurso]  empieza tras esperar 2496 ms · turno
-16:54:15.324  +02496ms  #r1591  inicio GET /perfume/14982?retraso=400 (intento 1)
-16:54:15.738  +02911ms  #r1591  fin red 200 (414 ms, 0 KB)
-16:54:15.738  +02911ms  #r1591  [fondo/hecha]  termina (414 ms en curso)
-16:54:15.738  +02911ms  #r1592  [fondo/enCurso]  empieza tras esperar 2910 ms · turno
-16:54:15.738  +02911ms  #r1592  inicio GET /perfume/611?retraso=400 (intento 1)
-16:54:16.155  +03327ms  #r1592  fin red 200 (416 ms, 0 KB)
-16:54:16.155  +03327ms  #r1592  [fondo/hecha]  termina (417 ms en curso)
-16:54:16.155  +03327ms  #r1593  [fondo/enCurso]  empieza tras esperar 3327 ms · turno
-16:54:16.155  +03327ms  #r1593  inicio GET /perfume/25324?retraso=400 (intento 1)
-16:54:16.572  +03744ms  #r1593  fin red 200 (416 ms, 0 KB)
-16:54:16.572  +03744ms  #r1593  [fondo/hecha]  termina (417 ms en curso)
-16:54:16.572  +03744ms  #r1594  [fondo/enCurso]  empieza tras esperar 3744 ms · turno
-16:54:16.572  +03744ms  #r1594  inicio GET /perfume/1018?retraso=400 (intento 1)
-16:54:16.990  +04162ms  #r1594  fin red 200 (417 ms, 1 KB)
-16:54:16.990  +04162ms  #r1594  [fondo/hecha]  termina (418 ms en curso)
-16:54:16.990  +04162ms  #r1595  [fondo/enCurso]  empieza tras esperar 4162 ms · turno
-16:54:16.990  +04162ms  #r1595  inicio GET /perfume/mHFrJdURJN6FGwlCRc1u?retraso=400 (intento 1)
-16:54:17.422  +04594ms  #r1595  fin red 200 (432 ms, 1 KB)
-16:54:17.422  +04594ms  #r1595  [fondo/hecha]  termina (432 ms en curso)
+18:00:44.590  +00000ms  #r002  [fondo/enCola]  encolada (pendientes: 1)
+18:00:44.591  +00000ms  #r002  [fondo/enCurso]  empieza tras esperar 0 ms · turno
+18:00:44.591  +00001ms  #r002  inicio GET /perfume/485?retraso=400 (intento 1)
+18:00:44.592  +00001ms  #r003  [fondo/enCola]  encolada (pendientes: 1)
+18:00:44.592  +00001ms  #r004  [fondo/enCola]  encolada (pendientes: 2)
+18:00:44.592  +00001ms  #r005  [fondo/enCola]  encolada (pendientes: 3)
+18:00:44.592  +00001ms  #r006  [fondo/enCola]  encolada (pendientes: 4)
+18:00:44.592  +00001ms  #r007  [fondo/enCola]  encolada (pendientes: 5)
+18:00:44.592  +00001ms  #r008  [fondo/enCola]  encolada (pendientes: 6)
+18:00:44.592  +00001ms  #r009  [fondo/enCola]  encolada (pendientes: 7)
+18:00:44.706  +00116ms  #r010  [usuario/enCola]  encolada (pendientes: 8)
+18:00:44.706  +00116ms  #r011  [usuario/enCola]  encolada (pendientes: 9)
+18:00:44.706  +00116ms  #r012  [usuario/enCola]  encolada (pendientes: 10)
+18:00:45.006  +00416ms  #r002  fin red 200 (414 ms, 0 KB)
+18:00:45.006  +00416ms  #r002  [fondo/hecha]  termina (416 ms en curso)
+18:00:45.007  +00416ms  #r010  [usuario/enCurso]  empieza tras esperar 300 ms · prioridad (adelanta al fondo)
+18:00:45.007  +00416ms  #r010  inicio GET /perfume/219?retraso=400 (intento 1)
+18:00:45.429  +00840ms  #r010  fin red 200 (423 ms, 0 KB)
+18:00:45.429  +00840ms  #r010  [usuario/hecha]  termina (424 ms en curso)
+18:00:45.429  +00840ms  #r011  [usuario/enCurso]  empieza tras esperar 724 ms · prioridad (adelanta al fondo)
+18:00:45.431  +00840ms  #r011  inicio GET /perfume/210?retraso=400 (intento 1)
+18:00:45.844  +01255ms  #r011  fin red 200 (414 ms, 0 KB)
+18:00:45.844  +01255ms  #r011  [usuario/hecha]  termina (415 ms en curso)
+18:00:45.844  +01255ms  #r012  [usuario/enCurso]  empieza tras esperar 1139 ms · prioridad (adelanta al fondo)
+18:00:45.844  +01255ms  #r012  inicio GET /perfume/1825?retraso=400 (intento 1)
+18:00:46.262  +01672ms  #r012  fin red 200 (417 ms, 0 KB)
+18:00:46.262  +01672ms  #r012  [usuario/hecha]  termina (417 ms en curso)
+18:00:46.262  +01672ms  #r003  [fondo/enCurso]  empieza tras esperar 1671 ms · turno
+18:00:46.262  +01672ms  #r003  inicio GET /perfume/707?retraso=400 (intento 1)
+18:00:46.677  +02087ms  #r003  fin red 200 (414 ms, 0 KB)
+18:00:46.677  +02087ms  #r003  [fondo/hecha]  termina (415 ms en curso)
+18:00:46.677  +02087ms  #r004  [fondo/enCurso]  empieza tras esperar 2086 ms · turno
+18:00:46.677  +02087ms  #r004  inicio GET /perfume/704?retraso=400 (intento 1)
+18:00:47.092  +02502ms  #r004  fin red 200 (414 ms, 1 KB)
+18:00:47.092  +02502ms  #r004  [fondo/hecha]  termina (415 ms en curso)
+18:00:47.092  +02502ms  #r005  [fondo/enCurso]  empieza tras esperar 2501 ms · turno
+18:00:47.092  +02502ms  #r005  inicio GET /perfume/14982?retraso=400 (intento 1)
+18:00:47.507  +02917ms  #r005  fin red 200 (414 ms, 0 KB)
+18:00:47.507  +02917ms  #r005  [fondo/hecha]  termina (415 ms en curso)
+18:00:47.507  +02917ms  #r006  [fondo/enCurso]  empieza tras esperar 2916 ms · turno
+18:00:47.507  +02917ms  #r006  inicio GET /perfume/611?retraso=400 (intento 1)
+18:00:47.924  +03334ms  #r006  fin red 200 (416 ms, 0 KB)
+18:00:47.924  +03334ms  #r006  [fondo/hecha]  termina (417 ms en curso)
+18:00:47.924  +03334ms  #r007  [fondo/enCurso]  empieza tras esperar 3333 ms · turno
+18:00:47.924  +03334ms  #r007  inicio GET /perfume/25324?retraso=400 (intento 1)
+18:00:48.355  +03765ms  #r007  fin red 200 (431 ms, 0 KB)
+18:00:48.355  +03766ms  #r007  [fondo/hecha]  termina (431 ms en curso)
+18:00:48.355  +03766ms  #r008  [fondo/enCurso]  empieza tras esperar 3764 ms · turno
+18:00:48.355  +03766ms  #r008  inicio GET /perfume/1018?retraso=400 (intento 1)
+18:00:48.770  +04179ms  #r008  fin red 200 (413 ms, 1 KB)
+18:00:48.770  +04179ms  #r008  [fondo/hecha]  termina (414 ms en curso)
+18:00:48.770  +04179ms  #r009  [fondo/enCurso]  empieza tras esperar 4178 ms · turno
+18:00:48.770  +04179ms  #r009  inicio GET /perfume/mHFrJdURJN6FGwlCRc1u?retraso=400 (intento 1)
+18:00:49.181  +04592ms  #r009  fin red 200 (412 ms, 1 KB)
+18:00:49.182  +04592ms  #r009  [fondo/hecha]  termina (413 ms en curso)
