@@ -61,3 +61,33 @@ bool isRetryable(Object error) {
   }
   return false;
 }
+
+/// Ejecuta [action] y, si falla con un error temporal ([isRetryable]), la
+/// repite según [policy]: 200 ms, 400 ms, 800 ms... [action] recibe el número
+/// de intento (1, 2, 3...), que el cliente manda en la cabecera X-Intento.
+///
+/// Es lo mismo que hace el RequestPool con cada tarea, pero suelto, para
+/// usarlo donde no hay pool (por ejemplo, dentro de la cola con prioridad de
+/// la app). [onRetry] avisa antes de cada espera, para la traza.
+/// [sleep] se puede cambiar en los tests para no esperar de verdad.
+Future<T> withRetry<T>(
+  Future<T> Function(int attempt) action, {
+  RetryPolicy? policy,
+  void Function(int attempt, Object error, Duration wait)? onRetry,
+  Future<void> Function(Duration)? sleep,
+}) async {
+  final RetryPolicy p = policy ?? RetryPolicy();
+  final Future<void> Function(Duration) wait =
+      sleep ?? ((d) => Future<void>.delayed(d));
+  for (int attempt = 1;; attempt++) {
+    try {
+      return await action(attempt);
+    } catch (e) {
+      // Error permanente o sin reintentos: se lo pasamos a quien llamó.
+      if (!isRetryable(e) || attempt > p.maxRetries) rethrow;
+      final Duration delay = p.delayBefore(attempt);
+      onRetry?.call(attempt, e, delay);
+      await wait(delay);
+    }
+  }
+}

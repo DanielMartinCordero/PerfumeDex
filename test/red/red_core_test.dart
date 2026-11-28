@@ -57,6 +57,46 @@ void main() {
     });
   });
 
+  group('withRetry', () {
+    test('repite un 503 y devuelve el resultado del 3.er intento', () async {
+      final List<int> waits = [];
+      final int result = await withRetry<int>(
+        (attempt) async {
+          if (attempt < 3) throw HttpStatusException(503, '');
+          return attempt;
+        },
+        onRetry: (attempt, e, wait) => waits.add(wait.inMilliseconds),
+        sleep: _noWait,
+      );
+      expect(result, 3);
+      expect(waits, [200, 400]);
+    });
+
+    test('un 404 sale a la primera, sin reintentar', () async {
+      int calls = 0;
+      await expectLater(
+        withRetry<void>((_) async {
+          calls++;
+          throw HttpStatusException(404, '');
+        }, sleep: _noWait),
+        throwsA(isA<HttpStatusException>()),
+      );
+      expect(calls, 1);
+    });
+
+    test('se rinde tras 3 reintentos', () async {
+      int calls = 0;
+      await expectLater(
+        withRetry<void>((_) async {
+          calls++;
+          throw TimeoutException('lento');
+        }, sleep: _noWait),
+        throwsA(isA<TimeoutException>()),
+      );
+      expect(calls, 4);
+    });
+  });
+
   group('RequestPool', () {
     test('nunca hay más de K peticiones a la vez', () async {
       final server = FakeServer();
