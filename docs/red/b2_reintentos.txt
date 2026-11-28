@@ -1,0 +1,111 @@
+# Reintentos con espera creciente
+
+12 peticiones, K=4, retraso=200 ms; las de índice múltiplo de 4 llevan fallos=2 (503 en los intentos 1 y 2).
+Esperas entre reintentos: 200 ms, 400 ms, 800 ms (máx. 3 reintentos).
+Total: 1843 ms
+
+#r1251  índice 0  terminada  intentos: 3
+#r1252  índice 1  terminada  intentos: 1
+#r1253  índice 2  terminada  intentos: 1
+#r1254  índice 3  terminada  intentos: 1
+#r1255  índice 4  terminada  intentos: 3
+#r1256  índice 5  terminada  intentos: 1
+#r1257  índice 6  terminada  intentos: 1
+#r1258  índice 7  terminada  intentos: 1
+#r1259  índice 8  terminada  intentos: 3
+#r1260  índice 9  terminada  intentos: 1
+#r1261  índice 10  terminada  intentos: 1
+#r1262  índice 11  terminada  intentos: 1
+
+## Traza
+
+16:53:41.572  +00000ms  #r1251  [enCola]  encolada
+16:53:41.572  +00000ms  #r1252  [enCola]  encolada
+16:53:41.572  +00000ms  #r1253  [enCola]  encolada
+16:53:41.572  +00000ms  #r1254  [enCola]  encolada
+16:53:41.572  +00000ms  #r1255  [enCola]  encolada
+16:53:41.572  +00000ms  #r1256  [enCola]  encolada
+16:53:41.572  +00000ms  #r1257  [enCola]  encolada
+16:53:41.572  +00000ms  #r1258  [enCola]  encolada
+16:53:41.572  +00000ms  #r1259  [enCola]  encolada
+16:53:41.572  +00000ms  #r1260  [enCola]  encolada
+16:53:41.572  +00000ms  #r1261  [enCola]  encolada
+16:53:41.572  +00000ms  #r1262  [enCola]  encolada
+16:53:41.572  +00000ms  #r1251  [enCurso]  trabajador 1, intento 1
+16:53:41.572  +00000ms  #r1263  inicio GET /perfume/485?retraso=200&fallos=2 (intento 1)
+16:53:41.572  +00000ms  #r1252  [enCurso]  trabajador 2, intento 1
+16:53:41.572  +00000ms  #r1264  inicio GET /perfume/707?retraso=200 (intento 1)
+16:53:41.572  +00000ms  #r1253  [enCurso]  trabajador 3, intento 1
+16:53:41.572  +00000ms  #r1265  inicio GET /perfume/704?retraso=200 (intento 1)
+16:53:41.572  +00000ms  #r1254  [enCurso]  trabajador 4, intento 1
+16:53:41.573  +00000ms  #r1266  inicio GET /perfume/14982?retraso=200 (intento 1)
+16:53:41.787  +00215ms  #r1263  fin red 503 (214 ms, 0 KB)
+16:53:41.788  +00215ms  #r1251  [fallida]  intento 1 falló (HTTP 503)
+16:53:41.788  +00215ms  #r1251  [esperandoReintento]  esperando reintento 1 en 200 ms
+16:53:41.788  +00216ms  #r1266  fin red 200 (215 ms, 0 KB)
+16:53:41.788  +00216ms  #r1254  [terminada]  tras 1 intento(s)
+16:53:41.788  +00216ms  #r1255  [enCurso]  trabajador 4, intento 1
+16:53:41.789  +00216ms  #r1267  inicio GET /perfume/611?retraso=200&fallos=2 (intento 1)
+16:53:41.825  +00252ms  #r1265  fin red 200 (251 ms, 1 KB)
+16:53:41.825  +00252ms  #r1253  [terminada]  tras 1 intento(s)
+16:53:41.825  +00252ms  #r1256  [enCurso]  trabajador 3, intento 1
+16:53:41.825  +00252ms  #r1268  inicio GET /perfume/25324?retraso=200 (intento 1)
+16:53:41.825  +00252ms  #r1264  fin red 200 (252 ms, 0 KB)
+16:53:41.825  +00252ms  #r1252  [terminada]  tras 1 intento(s)
+16:53:41.825  +00252ms  #r1257  [enCurso]  trabajador 2, intento 1
+16:53:41.825  +00252ms  #r1269  inicio GET /perfume/1018?retraso=200 (intento 1)
+16:53:41.990  +00417ms  #r1251  [enCurso]  trabajador 1, intento 2
+16:53:41.990  +00417ms  #r1270  inicio GET /perfume/485?retraso=200&fallos=2 (intento 2)
+16:53:42.006  +00433ms  #r1267  fin red 503 (217 ms, 0 KB)
+16:53:42.006  +00433ms  #r1255  [fallida]  intento 1 falló (HTTP 503)
+16:53:42.006  +00433ms  #r1255  [esperandoReintento]  esperando reintento 1 en 200 ms
+16:53:42.079  +00506ms  #r1268  fin red 200 (254 ms, 0 KB)
+16:53:42.079  +00506ms  #r1256  [terminada]  tras 1 intento(s)
+16:53:42.079  +00506ms  #r1258  [enCurso]  trabajador 3, intento 1
+16:53:42.079  +00506ms  #r1271  inicio GET /perfume/mHFrJdURJN6FGwlCRc1u?retraso=200 (intento 1)
+16:53:42.081  +00508ms  #r1269  fin red 200 (255 ms, 1 KB)
+16:53:42.081  +00508ms  #r1257  [terminada]  tras 1 intento(s)
+16:53:42.081  +00508ms  #r1259  [enCurso]  trabajador 2, intento 1
+16:53:42.081  +00508ms  #r1272  inicio GET /perfume/219?retraso=200&fallos=2 (intento 1)
+16:53:42.207  +00635ms  #r1255  [enCurso]  trabajador 4, intento 2
+16:53:42.208  +00635ms  #r1273  inicio GET /perfume/611?retraso=200&fallos=2 (intento 2)
+16:53:42.208  +00635ms  #r1270  fin red 503 (218 ms, 0 KB)
+16:53:42.208  +00635ms  #r1251  [fallida]  intento 2 falló (HTTP 503)
+16:53:42.208  +00635ms  #r1251  [esperandoReintento]  esperando reintento 2 en 400 ms
+16:53:42.295  +00722ms  #r1271  fin red 200 (216 ms, 1 KB)
+16:53:42.295  +00722ms  #r1258  [terminada]  tras 1 intento(s)
+16:53:42.295  +00723ms  #r1260  [enCurso]  trabajador 3, intento 1
+16:53:42.295  +00723ms  #r1274  inicio GET /perfume/210?retraso=200 (intento 1)
+16:53:42.334  +00761ms  #r1272  fin red 503 (253 ms, 0 KB)
+16:53:42.334  +00761ms  #r1259  [fallida]  intento 1 falló (HTTP 503)
+16:53:42.334  +00761ms  #r1259  [esperandoReintento]  esperando reintento 1 en 200 ms
+16:53:42.462  +00889ms  #r1273  fin red 503 (254 ms, 0 KB)
+16:53:42.462  +00889ms  #r1255  [fallida]  intento 2 falló (HTTP 503)
+16:53:42.462  +00889ms  #r1255  [esperandoReintento]  esperando reintento 2 en 400 ms
+16:53:42.517  +00944ms  #r1274  fin red 200 (221 ms, 0 KB)
+16:53:42.517  +00944ms  #r1260  [terminada]  tras 1 intento(s)
+16:53:42.517  +00944ms  #r1261  [enCurso]  trabajador 3, intento 1
+16:53:42.517  +00944ms  #r1275  inicio GET /perfume/1825?retraso=200 (intento 1)
+16:53:42.541  +00967ms  #r1259  [enCurso]  trabajador 2, intento 2
+16:53:42.541  +00967ms  #r1276  inicio GET /perfume/219?retraso=200&fallos=2 (intento 2)
+16:53:42.619  +01045ms  #r1251  [enCurso]  trabajador 1, intento 3
+16:53:42.619  +01046ms  #r1277  inicio GET /perfume/485?retraso=200&fallos=2 (intento 3)
+16:53:42.733  +01160ms  #r1275  fin red 200 (215 ms, 0 KB)
+16:53:42.733  +01161ms  #r1261  [terminada]  tras 1 intento(s)
+16:53:42.733  +01161ms  #r1262  [enCurso]  trabajador 3, intento 1
+16:53:42.733  +01161ms  #r1278  inicio GET /perfume/uul8lcG4TzPoq8CiF8IE?retraso=200 (intento 1)
+16:53:42.793  +01221ms  #r1276  fin red 503 (253 ms, 0 KB)
+16:53:42.793  +01221ms  #r1259  [fallida]  intento 2 falló (HTTP 503)
+16:53:42.793  +01221ms  #r1259  [esperandoReintento]  esperando reintento 2 en 400 ms
+16:53:42.869  +01296ms  #r1255  [enCurso]  trabajador 4, intento 3
+16:53:42.869  +01296ms  #r1279  inicio GET /perfume/611?retraso=200&fallos=2 (intento 3)
+16:53:42.872  +01299ms  #r1277  fin red 200 (253 ms, 0 KB)
+16:53:42.872  +01299ms  #r1251  [terminada]  tras 3 intento(s)
+16:53:42.949  +01376ms  #r1278  fin red 200 (215 ms, 0 KB)
+16:53:42.949  +01376ms  #r1262  [terminada]  tras 1 intento(s)
+16:53:43.124  +01551ms  #r1279  fin red 200 (255 ms, 0 KB)
+16:53:43.125  +01551ms  #r1255  [terminada]  tras 3 intento(s)
+16:53:43.198  +01625ms  #r1259  [enCurso]  trabajador 2, intento 3
+16:53:43.198  +01625ms  #r1280  inicio GET /perfume/219?retraso=200&fallos=2 (intento 3)
+16:53:43.416  +01843ms  #r1280  fin red 200 (218 ms, 0 KB)
+16:53:43.416  +01843ms  #r1259  [terminada]  tras 3 intento(s)

@@ -1,0 +1,978 @@
+# Pool de peticiones concurrentes limitado a K
+
+48 peticiones a /perfume/<id>?retraso=300
+
+| K  | rep 1 (ms) | rep 2 (ms) | rep 3 (ms) | mediana (ms) | ideal n·retraso/K (ms) |
+|----|-----------:|-----------:|-----------:|-------------:|-----------------------:|
+| 1  |      15300 |      15315 |      15360 |        15315 |                  14400 |
+| 4  |       4298 |       4250 |       4251 |         4251 |                   3600 |
+| 8  |       2123 |       2147 |       2122 |         2123 |                   1800 |
+| 16 |       1862 |       1856 |       1858 |         1858 |                    900 |
+
+
+## Traza
+
+--- K=1, repetición 1: 15300 ms, fallidas: 0 ---
+16:52:30.778  +00000ms  #r098  [enCola]  encolada
+16:52:30.778  +00000ms  #r099  [enCola]  encolada
+16:52:30.778  +00000ms  #r100  [enCola]  encolada
+16:52:30.778  +00000ms  #r101  [enCola]  encolada
+16:52:30.778  +00000ms  #r102  [enCola]  encolada
+16:52:30.778  +00000ms  #r103  [enCola]  encolada
+16:52:30.778  +00000ms  #r104  [enCola]  encolada
+16:52:30.778  +00000ms  #r105  [enCola]  encolada
+16:52:30.778  +00000ms  #r106  [enCola]  encolada
+16:52:30.778  +00000ms  #r107  [enCola]  encolada
+16:52:30.778  +00000ms  #r108  [enCola]  encolada
+16:52:30.778  +00000ms  #r109  [enCola]  encolada
+16:52:30.778  +00000ms  #r110  [enCola]  encolada
+16:52:30.778  +00000ms  #r111  [enCola]  encolada
+16:52:30.778  +00000ms  #r112  [enCola]  encolada
+16:52:30.778  +00000ms  #r113  [enCola]  encolada
+16:52:30.778  +00000ms  #r114  [enCola]  encolada
+16:52:30.778  +00000ms  #r115  [enCola]  encolada
+16:52:30.778  +00000ms  #r116  [enCola]  encolada
+16:52:30.778  +00000ms  #r117  [enCola]  encolada
+16:52:30.778  +00000ms  #r118  [enCola]  encolada
+16:52:30.778  +00000ms  #r119  [enCola]  encolada
+16:52:30.778  +00000ms  #r120  [enCola]  encolada
+16:52:30.778  +00000ms  #r121  [enCola]  encolada
+16:52:30.778  +00000ms  #r122  [enCola]  encolada
+16:52:30.778  +00000ms  #r123  [enCola]  encolada
+16:52:30.778  +00000ms  #r124  [enCola]  encolada
+16:52:30.778  +00000ms  #r125  [enCola]  encolada
+16:52:30.778  +00000ms  #r126  [enCola]  encolada
+16:52:30.778  +00000ms  #r127  [enCola]  encolada
+16:52:30.778  +00000ms  #r128  [enCola]  encolada
+16:52:30.778  +00000ms  #r129  [enCola]  encolada
+16:52:30.778  +00000ms  #r130  [enCola]  encolada
+16:52:30.778  +00000ms  #r131  [enCola]  encolada
+16:52:30.778  +00000ms  #r132  [enCola]  encolada
+16:52:30.778  +00000ms  #r133  [enCola]  encolada
+16:52:30.778  +00000ms  #r134  [enCola]  encolada
+16:52:30.778  +00000ms  #r135  [enCola]  encolada
+16:52:30.778  +00000ms  #r136  [enCola]  encolada
+16:52:30.778  +00000ms  #r137  [enCola]  encolada
+16:52:30.778  +00000ms  #r138  [enCola]  encolada
+16:52:30.778  +00000ms  #r139  [enCola]  encolada
+16:52:30.778  +00000ms  #r140  [enCola]  encolada
+16:52:30.778  +00000ms  #r141  [enCola]  encolada
+16:52:30.778  +00000ms  #r142  [enCola]  encolada
+16:52:30.778  +00000ms  #r143  [enCola]  encolada
+16:52:30.778  +00000ms  #r144  [enCola]  encolada
+16:52:30.778  +00000ms  #r145  [enCola]  encolada
+16:52:30.778  +00000ms  #r098  [enCurso]  trabajador 1, intento 1
+16:52:30.778  +00000ms  #r146  inicio GET /perfume/485?retraso=300 (intento 1)
+16:52:31.095  +00317ms  #r146  fin red 200 (316 ms, 0 KB)
+16:52:31.095  +00317ms  #r098  [terminada]  tras 1 intento(s)
+16:52:31.095  +00317ms  #r099  [enCurso]  trabajador 1, intento 1
+16:52:31.095  +00317ms  #r147  inicio GET /perfume/707?retraso=300 (intento 1)
+16:52:31.418  +00640ms  #r147  fin red 200 (323 ms, 0 KB)
+16:52:31.418  +00640ms  #r099  [terminada]  tras 1 intento(s)
+16:52:31.418  +00640ms  #r100  [enCurso]  trabajador 1, intento 1
+16:52:31.418  +00640ms  #r148  inicio GET /perfume/704?retraso=300 (intento 1)
+16:52:31.736  +00959ms  #r148  fin red 200 (318 ms, 1 KB)
+16:52:31.736  +00959ms  #r100  [terminada]  tras 1 intento(s)
+16:52:31.736  +00959ms  #r101  [enCurso]  trabajador 1, intento 1
+16:52:31.736  +00959ms  #r149  inicio GET /perfume/14982?retraso=300 (intento 1)
+16:52:32.053  +01275ms  #r149  fin red 200 (316 ms, 0 KB)
+16:52:32.053  +01275ms  #r101  [terminada]  tras 1 intento(s)
+16:52:32.053  +01275ms  #r102  [enCurso]  trabajador 1, intento 1
+16:52:32.053  +01275ms  #r150  inicio GET /perfume/611?retraso=300 (intento 1)
+16:52:32.369  +01591ms  #r150  fin red 200 (316 ms, 0 KB)
+16:52:32.370  +01591ms  #r102  [terminada]  tras 1 intento(s)
+16:52:32.370  +01591ms  #r103  [enCurso]  trabajador 1, intento 1
+16:52:32.370  +01591ms  #r151  inicio GET /perfume/25324?retraso=300 (intento 1)
+16:52:32.689  +01911ms  #r151  fin red 200 (319 ms, 0 KB)
+16:52:32.689  +01911ms  #r103  [terminada]  tras 1 intento(s)
+16:52:32.689  +01911ms  #r104  [enCurso]  trabajador 1, intento 1
+16:52:32.689  +01911ms  #r152  inicio GET /perfume/1018?retraso=300 (intento 1)
+16:52:33.007  +02229ms  #r152  fin red 200 (318 ms, 1 KB)
+16:52:33.007  +02229ms  #r104  [terminada]  tras 1 intento(s)
+16:52:33.007  +02229ms  #r105  [enCurso]  trabajador 1, intento 1
+16:52:33.007  +02229ms  #r153  inicio GET /perfume/mHFrJdURJN6FGwlCRc1u?retraso=300 (intento 1)
+16:52:33.322  +02545ms  #r153  fin red 200 (315 ms, 1 KB)
+16:52:33.322  +02545ms  #r105  [terminada]  tras 1 intento(s)
+16:52:33.322  +02545ms  #r106  [enCurso]  trabajador 1, intento 1
+16:52:33.322  +02545ms  #r154  inicio GET /perfume/219?retraso=300 (intento 1)
+16:52:33.636  +02859ms  #r154  fin red 200 (313 ms, 0 KB)
+16:52:33.636  +02859ms  #r106  [terminada]  tras 1 intento(s)
+16:52:33.636  +02859ms  #r107  [enCurso]  trabajador 1, intento 1
+16:52:33.636  +02859ms  #r155  inicio GET /perfume/210?retraso=300 (intento 1)
+16:52:33.953  +03175ms  #r155  fin red 200 (316 ms, 0 KB)
+16:52:33.953  +03175ms  #r107  [terminada]  tras 1 intento(s)
+16:52:33.953  +03175ms  #r108  [enCurso]  trabajador 1, intento 1
+16:52:33.953  +03175ms  #r156  inicio GET /perfume/1825?retraso=300 (intento 1)
+16:52:34.269  +03491ms  #r156  fin red 200 (315 ms, 0 KB)
+16:52:34.269  +03491ms  #r108  [terminada]  tras 1 intento(s)
+16:52:34.269  +03491ms  #r109  [enCurso]  trabajador 1, intento 1
+16:52:34.269  +03491ms  #r157  inicio GET /perfume/uul8lcG4TzPoq8CiF8IE?retraso=300 (intento 1)
+16:52:34.586  +03809ms  #r157  fin red 200 (317 ms, 0 KB)
+16:52:34.586  +03809ms  #r109  [terminada]  tras 1 intento(s)
+16:52:34.586  +03809ms  #r110  [enCurso]  trabajador 1, intento 1
+16:52:34.587  +03809ms  #r158  inicio GET /perfume/33519?retraso=300 (intento 1)
+16:52:34.909  +04131ms  #r158  fin red 200 (322 ms, 0 KB)
+16:52:34.909  +04131ms  #r110  [terminada]  tras 1 intento(s)
+16:52:34.909  +04131ms  #r111  [enCurso]  trabajador 1, intento 1
+16:52:34.909  +04131ms  #r159  inicio GET /perfume/17?retraso=300 (intento 1)
+16:52:35.228  +04450ms  #r159  fin red 200 (318 ms, 0 KB)
+16:52:35.228  +04450ms  #r111  [terminada]  tras 1 intento(s)
+16:52:35.228  +04450ms  #r112  [enCurso]  trabajador 1, intento 1
+16:52:35.228  +04450ms  #r160  inicio GET /perfume/9828?retraso=300 (intento 1)
+16:52:35.549  +04770ms  #r160  fin red 200 (320 ms, 0 KB)
+16:52:35.549  +04770ms  #r112  [terminada]  tras 1 intento(s)
+16:52:35.549  +04770ms  #r113  [enCurso]  trabajador 1, intento 1
+16:52:35.549  +04770ms  #r161  inicio GET /perfume/631?retraso=300 (intento 1)
+16:52:35.887  +05109ms  #r161  fin red 200 (338 ms, 0 KB)
+16:52:35.887  +05109ms  #r113  [terminada]  tras 1 intento(s)
+16:52:35.887  +05109ms  #r114  [enCurso]  trabajador 1, intento 1
+16:52:35.887  +05109ms  #r162  inicio GET /perfume/13016?retraso=300 (intento 1)
+16:52:36.212  +05434ms  #r162  fin red 200 (324 ms, 0 KB)
+16:52:36.212  +05434ms  #r114  [terminada]  tras 1 intento(s)
+16:52:36.212  +05434ms  #r115  [enCurso]  trabajador 1, intento 1
+16:52:36.212  +05434ms  #r163  inicio GET /perfume/632?retraso=300 (intento 1)
+16:52:36.531  +05753ms  #r163  fin red 200 (319 ms, 0 KB)
+16:52:36.531  +05753ms  #r115  [terminada]  tras 1 intento(s)
+16:52:36.531  +05753ms  #r116  [enCurso]  trabajador 1, intento 1
+16:52:36.531  +05753ms  #r164  inicio GET /perfume/253?retraso=300 (intento 1)
+16:52:36.857  +06079ms  #r164  fin red 200 (325 ms, 0 KB)
+16:52:36.858  +06079ms  #r116  [terminada]  tras 1 intento(s)
+16:52:36.858  +06079ms  #r117  [enCurso]  trabajador 1, intento 1
+16:52:36.858  +06079ms  #r165  inicio GET /perfume/1834?retraso=300 (intento 1)
+16:52:37.174  +06396ms  #r165  fin red 200 (316 ms, 0 KB)
+16:52:37.174  +06396ms  #r117  [terminada]  tras 1 intento(s)
+16:52:37.174  +06396ms  #r118  [enCurso]  trabajador 1, intento 1
+16:52:37.174  +06396ms  #r166  inicio GET /perfume/5521?retraso=300 (intento 1)
+16:52:37.490  +06711ms  #r166  fin red 200 (315 ms, 0 KB)
+16:52:37.490  +06711ms  #r118  [terminada]  tras 1 intento(s)
+16:52:37.490  +06711ms  #r119  [enCurso]  trabajador 1, intento 1
+16:52:37.490  +06712ms  #r167  inicio GET /perfume/430?retraso=300 (intento 1)
+16:52:37.821  +07043ms  #r167  fin red 200 (331 ms, 0 KB)
+16:52:37.821  +07043ms  #r119  [terminada]  tras 1 intento(s)
+16:52:37.821  +07043ms  #r120  [enCurso]  trabajador 1, intento 1
+16:52:37.821  +07043ms  #r168  inicio GET /perfume/410?retraso=300 (intento 1)
+16:52:38.139  +07362ms  #r168  fin red 200 (318 ms, 1 KB)
+16:52:38.139  +07362ms  #r120  [terminada]  tras 1 intento(s)
+16:52:38.139  +07362ms  #r121  [enCurso]  trabajador 1, intento 1
+16:52:38.139  +07362ms  #r169  inicio GET /perfume/34696?retraso=300 (intento 1)
+16:52:38.454  +07676ms  #r169  fin red 200 (314 ms, 0 KB)
+16:52:38.454  +07676ms  #r121  [terminada]  tras 1 intento(s)
+16:52:38.454  +07676ms  #r122  [enCurso]  trabajador 1, intento 1
+16:52:38.454  +07676ms  #r170  inicio GET /perfume/1733?retraso=300 (intento 1)
+16:52:38.770  +07992ms  #r170  fin red 200 (315 ms, 0 KB)
+16:52:38.770  +07992ms  #r122  [terminada]  tras 1 intento(s)
+16:52:38.770  +07992ms  #r123  [enCurso]  trabajador 1, intento 1
+16:52:38.770  +07992ms  #r171  inicio GET /perfume/3747?retraso=300 (intento 1)
+16:52:39.089  +08311ms  #r171  fin red 200 (318 ms, 0 KB)
+16:52:39.089  +08311ms  #r123  [terminada]  tras 1 intento(s)
+16:52:39.089  +08311ms  #r124  [enCurso]  trabajador 1, intento 1
+16:52:39.089  +08311ms  #r172  inicio GET /perfume/39681?retraso=300 (intento 1)
+16:52:39.405  +08627ms  #r172  fin red 200 (315 ms, 1 KB)
+16:52:39.405  +08627ms  #r124  [terminada]  tras 1 intento(s)
+16:52:39.405  +08627ms  #r125  [enCurso]  trabajador 1, intento 1
+16:52:39.405  +08627ms  #r173  inicio GET /perfume/50757?retraso=300 (intento 1)
+16:52:39.722  +08944ms  #r173  fin red 200 (317 ms, 0 KB)
+16:52:39.722  +08944ms  #r125  [terminada]  tras 1 intento(s)
+16:52:39.722  +08945ms  #r126  [enCurso]  trabajador 1, intento 1
+16:52:39.722  +08945ms  #r174  inicio GET /perfume/31623?retraso=300 (intento 1)
+16:52:40.038  +09260ms  #r174  fin red 200 (315 ms, 0 KB)
+16:52:40.038  +09260ms  #r126  [terminada]  tras 1 intento(s)
+16:52:40.038  +09260ms  #r127  [enCurso]  trabajador 1, intento 1
+16:52:40.038  +09260ms  #r175  inicio GET /perfume/40031?retraso=300 (intento 1)
+16:52:40.353  +09575ms  #r175  fin red 200 (314 ms, 0 KB)
+16:52:40.354  +09575ms  #r127  [terminada]  tras 1 intento(s)
+16:52:40.354  +09575ms  #r128  [enCurso]  trabajador 1, intento 1
+16:52:40.354  +09575ms  #r176  inicio GET /perfume/228?retraso=300 (intento 1)
+16:52:40.670  +09892ms  #r176  fin red 200 (316 ms, 1 KB)
+16:52:40.670  +09892ms  #r128  [terminada]  tras 1 intento(s)
+16:52:40.670  +09892ms  #r129  [enCurso]  trabajador 1, intento 1
+16:52:40.670  +09892ms  #r177  inicio GET /perfume/61856?retraso=300 (intento 1)
+16:52:40.986  +10209ms  #r177  fin red 200 (316 ms, 0 KB)
+16:52:40.986  +10209ms  #r129  [terminada]  tras 1 intento(s)
+16:52:40.986  +10209ms  #r130  [enCurso]  trabajador 1, intento 1
+16:52:40.986  +10209ms  #r178  inicio GET /perfume/1460?retraso=300 (intento 1)
+16:52:41.310  +10532ms  #r178  fin red 200 (323 ms, 0 KB)
+16:52:41.310  +10532ms  #r130  [terminada]  tras 1 intento(s)
+16:52:41.310  +10532ms  #r131  [enCurso]  trabajador 1, intento 1
+16:52:41.310  +10532ms  #r179  inicio GET /perfume/276?retraso=300 (intento 1)
+16:52:41.627  +10849ms  #r179  fin red 200 (317 ms, 1 KB)
+16:52:41.627  +10849ms  #r131  [terminada]  tras 1 intento(s)
+16:52:41.627  +10849ms  #r132  [enCurso]  trabajador 1, intento 1
+16:52:41.627  +10849ms  #r180  inicio GET /perfume/75805?retraso=300 (intento 1)
+16:52:41.940  +11163ms  #r180  fin red 200 (313 ms, 0 KB)
+16:52:41.940  +11163ms  #r132  [terminada]  tras 1 intento(s)
+16:52:41.940  +11163ms  #r133  [enCurso]  trabajador 1, intento 1
+16:52:41.940  +11163ms  #r181  inicio GET /perfume/9099?retraso=300 (intento 1)
+16:52:42.256  +11479ms  #r181  fin red 200 (315 ms, 0 KB)
+16:52:42.256  +11479ms  #r133  [terminada]  tras 1 intento(s)
+16:52:42.256  +11479ms  #r134  [enCurso]  trabajador 1, intento 1
+16:52:42.256  +11479ms  #r182  inicio GET /perfume/2318?retraso=300 (intento 1)
+16:52:42.575  +11797ms  #r182  fin red 200 (317 ms, 0 KB)
+16:52:42.575  +11797ms  #r134  [terminada]  tras 1 intento(s)
+16:52:42.575  +11797ms  #r135  [enCurso]  trabajador 1, intento 1
+16:52:42.575  +11797ms  #r183  inicio GET /perfume/209?retraso=300 (intento 1)
+16:52:42.892  +12114ms  #r183  fin red 200 (317 ms, 0 KB)
+16:52:42.892  +12114ms  #r135  [terminada]  tras 1 intento(s)
+16:52:42.892  +12114ms  #r136  [enCurso]  trabajador 1, intento 1
+16:52:42.892  +12114ms  #r184  inicio GET /perfume/8069?retraso=300 (intento 1)
+16:52:43.211  +12433ms  #r184  fin red 200 (318 ms, 0 KB)
+16:52:43.211  +12433ms  #r136  [terminada]  tras 1 intento(s)
+16:52:43.211  +12433ms  #r137  [enCurso]  trabajador 1, intento 1
+16:52:43.211  +12433ms  #r185  inicio GET /perfume/18453?retraso=300 (intento 1)
+16:52:43.529  +12752ms  #r185  fin red 200 (318 ms, 0 KB)
+16:52:43.529  +12752ms  #r137  [terminada]  tras 1 intento(s)
+16:52:43.529  +12752ms  #r138  [enCurso]  trabajador 1, intento 1
+16:52:43.529  +12752ms  #r186  inicio GET /perfume/81642?retraso=300 (intento 1)
+16:52:43.845  +13067ms  #r186  fin red 200 (315 ms, 0 KB)
+16:52:43.845  +13068ms  #r138  [terminada]  tras 1 intento(s)
+16:52:43.845  +13068ms  #r139  [enCurso]  trabajador 1, intento 1
+16:52:43.845  +13068ms  #r187  inicio GET /perfume/56077?retraso=300 (intento 1)
+16:52:44.161  +13383ms  #r187  fin red 200 (315 ms, 0 KB)
+16:52:44.161  +13383ms  #r139  [terminada]  tras 1 intento(s)
+16:52:44.161  +13383ms  #r140  [enCurso]  trabajador 1, intento 1
+16:52:44.161  +13383ms  #r188  inicio GET /perfume/6086?retraso=300 (intento 1)
+16:52:44.477  +13699ms  #r188  fin red 200 (315 ms, 0 KB)
+16:52:44.477  +13699ms  #r140  [terminada]  tras 1 intento(s)
+16:52:44.477  +13699ms  #r141  [enCurso]  trabajador 1, intento 1
+16:52:44.477  +13699ms  #r189  inicio GET /perfume/z4Eo8xoWcxCGBfE16YTt?retraso=300 (intento 1)
+16:52:44.805  +14028ms  #r189  fin red 200 (328 ms, 1 KB)
+16:52:44.805  +14028ms  #r141  [terminada]  tras 1 intento(s)
+16:52:44.805  +14028ms  #r142  [enCurso]  trabajador 1, intento 1
+16:52:44.805  +14028ms  #r190  inicio GET /perfume/507?retraso=300 (intento 1)
+16:52:45.122  +14344ms  #r190  fin red 200 (316 ms, 0 KB)
+16:52:45.122  +14344ms  #r142  [terminada]  tras 1 intento(s)
+16:52:45.122  +14344ms  #r143  [enCurso]  trabajador 1, intento 1
+16:52:45.122  +14344ms  #r191  inicio GET /perfume/62615?retraso=300 (intento 1)
+16:52:45.445  +14667ms  #r191  fin red 200 (323 ms, 0 KB)
+16:52:45.445  +14667ms  #r143  [terminada]  tras 1 intento(s)
+16:52:45.445  +14668ms  #r144  [enCurso]  trabajador 1, intento 1
+16:52:45.445  +14668ms  #r192  inicio GET /perfume/53?retraso=300 (intento 1)
+16:52:45.763  +14985ms  #r192  fin red 200 (317 ms, 0 KB)
+16:52:45.763  +14985ms  #r144  [terminada]  tras 1 intento(s)
+16:52:45.763  +14985ms  #r145  [enCurso]  trabajador 1, intento 1
+16:52:45.763  +14985ms  #r193  inicio GET /perfume/988?retraso=300 (intento 1)
+16:52:46.077  +15300ms  #r193  fin red 200 (314 ms, 0 KB)
+16:52:46.077  +15300ms  #r145  [terminada]  tras 1 intento(s)
+--- K=4, repetición 1: 4298 ms, fallidas: 0 ---
+16:53:16.756  +00000ms  #r386  [enCola]  encolada
+16:53:16.756  +00000ms  #r387  [enCola]  encolada
+16:53:16.756  +00000ms  #r388  [enCola]  encolada
+16:53:16.756  +00000ms  #r389  [enCola]  encolada
+16:53:16.756  +00000ms  #r390  [enCola]  encolada
+16:53:16.756  +00000ms  #r391  [enCola]  encolada
+16:53:16.756  +00000ms  #r392  [enCola]  encolada
+16:53:16.756  +00000ms  #r393  [enCola]  encolada
+16:53:16.756  +00000ms  #r394  [enCola]  encolada
+16:53:16.756  +00000ms  #r395  [enCola]  encolada
+16:53:16.756  +00000ms  #r396  [enCola]  encolada
+16:53:16.756  +00000ms  #r397  [enCola]  encolada
+16:53:16.756  +00000ms  #r398  [enCola]  encolada
+16:53:16.756  +00000ms  #r399  [enCola]  encolada
+16:53:16.756  +00000ms  #r400  [enCola]  encolada
+16:53:16.756  +00000ms  #r401  [enCola]  encolada
+16:53:16.756  +00000ms  #r402  [enCola]  encolada
+16:53:16.756  +00000ms  #r403  [enCola]  encolada
+16:53:16.756  +00000ms  #r404  [enCola]  encolada
+16:53:16.756  +00000ms  #r405  [enCola]  encolada
+16:53:16.756  +00000ms  #r406  [enCola]  encolada
+16:53:16.756  +00000ms  #r407  [enCola]  encolada
+16:53:16.756  +00000ms  #r408  [enCola]  encolada
+16:53:16.756  +00000ms  #r409  [enCola]  encolada
+16:53:16.756  +00000ms  #r410  [enCola]  encolada
+16:53:16.756  +00000ms  #r411  [enCola]  encolada
+16:53:16.756  +00000ms  #r412  [enCola]  encolada
+16:53:16.756  +00000ms  #r413  [enCola]  encolada
+16:53:16.756  +00000ms  #r414  [enCola]  encolada
+16:53:16.756  +00000ms  #r415  [enCola]  encolada
+16:53:16.756  +00000ms  #r416  [enCola]  encolada
+16:53:16.756  +00000ms  #r417  [enCola]  encolada
+16:53:16.756  +00000ms  #r418  [enCola]  encolada
+16:53:16.756  +00000ms  #r419  [enCola]  encolada
+16:53:16.756  +00000ms  #r420  [enCola]  encolada
+16:53:16.756  +00000ms  #r421  [enCola]  encolada
+16:53:16.756  +00000ms  #r422  [enCola]  encolada
+16:53:16.756  +00000ms  #r423  [enCola]  encolada
+16:53:16.756  +00000ms  #r424  [enCola]  encolada
+16:53:16.756  +00000ms  #r425  [enCola]  encolada
+16:53:16.756  +00000ms  #r426  [enCola]  encolada
+16:53:16.756  +00000ms  #r427  [enCola]  encolada
+16:53:16.756  +00000ms  #r428  [enCola]  encolada
+16:53:16.756  +00000ms  #r429  [enCola]  encolada
+16:53:16.756  +00000ms  #r430  [enCola]  encolada
+16:53:16.756  +00000ms  #r431  [enCola]  encolada
+16:53:16.756  +00000ms  #r432  [enCola]  encolada
+16:53:16.756  +00000ms  #r433  [enCola]  encolada
+16:53:16.756  +00000ms  #r386  [enCurso]  trabajador 1, intento 1
+16:53:16.756  +00000ms  #r434  inicio GET /perfume/485?retraso=300 (intento 1)
+16:53:16.756  +00000ms  #r387  [enCurso]  trabajador 2, intento 1
+16:53:16.756  +00000ms  #r435  inicio GET /perfume/707?retraso=300 (intento 1)
+16:53:16.756  +00000ms  #r388  [enCurso]  trabajador 3, intento 1
+16:53:16.756  +00000ms  #r436  inicio GET /perfume/704?retraso=300 (intento 1)
+16:53:16.756  +00000ms  #r389  [enCurso]  trabajador 4, intento 1
+16:53:16.756  +00000ms  #r437  inicio GET /perfume/14982?retraso=300 (intento 1)
+16:53:17.073  +00317ms  #r434  fin red 200 (317 ms, 0 KB)
+16:53:17.073  +00317ms  #r386  [terminada]  tras 1 intento(s)
+16:53:17.073  +00317ms  #r390  [enCurso]  trabajador 1, intento 1
+16:53:17.073  +00317ms  #r438  inicio GET /perfume/611?retraso=300 (intento 1)
+16:53:17.161  +00405ms  #r435  fin red 200 (404 ms, 0 KB)
+16:53:17.161  +00405ms  #r387  [terminada]  tras 1 intento(s)
+16:53:17.161  +00405ms  #r391  [enCurso]  trabajador 2, intento 1
+16:53:17.161  +00405ms  #r439  inicio GET /perfume/25324?retraso=300 (intento 1)
+16:53:17.166  +00410ms  #r437  fin red 200 (409 ms, 0 KB)
+16:53:17.166  +00410ms  #r389  [terminada]  tras 1 intento(s)
+16:53:17.166  +00410ms  #r392  [enCurso]  trabajador 4, intento 1
+16:53:17.166  +00410ms  #r440  inicio GET /perfume/1018?retraso=300 (intento 1)
+16:53:17.167  +00410ms  #r436  fin red 200 (410 ms, 1 KB)
+16:53:17.167  +00410ms  #r388  [terminada]  tras 1 intento(s)
+16:53:17.167  +00410ms  #r393  [enCurso]  trabajador 3, intento 1
+16:53:17.167  +00410ms  #r441  inicio GET /perfume/mHFrJdURJN6FGwlCRc1u?retraso=300 (intento 1)
+16:53:17.390  +00633ms  #r438  fin red 200 (316 ms, 0 KB)
+16:53:17.390  +00634ms  #r390  [terminada]  tras 1 intento(s)
+16:53:17.390  +00634ms  #r394  [enCurso]  trabajador 1, intento 1
+16:53:17.390  +00634ms  #r442  inicio GET /perfume/219?retraso=300 (intento 1)
+16:53:17.515  +00758ms  #r439  fin red 200 (353 ms, 0 KB)
+16:53:17.515  +00758ms  #r391  [terminada]  tras 1 intento(s)
+16:53:17.515  +00758ms  #r395  [enCurso]  trabajador 2, intento 1
+16:53:17.515  +00758ms  #r443  inicio GET /perfume/210?retraso=300 (intento 1)
+16:53:17.520  +00763ms  #r440  fin red 200 (353 ms, 1 KB)
+16:53:17.520  +00763ms  #r392  [terminada]  tras 1 intento(s)
+16:53:17.520  +00763ms  #r396  [enCurso]  trabajador 4, intento 1
+16:53:17.520  +00763ms  #r444  inicio GET /perfume/1825?retraso=300 (intento 1)
+16:53:17.521  +00764ms  #r441  fin red 200 (353 ms, 1 KB)
+16:53:17.521  +00764ms  #r393  [terminada]  tras 1 intento(s)
+16:53:17.521  +00764ms  #r397  [enCurso]  trabajador 3, intento 1
+16:53:17.521  +00764ms  #r445  inicio GET /perfume/uul8lcG4TzPoq8CiF8IE?retraso=300 (intento 1)
+16:53:17.747  +00991ms  #r442  fin red 200 (357 ms, 0 KB)
+16:53:17.747  +00991ms  #r394  [terminada]  tras 1 intento(s)
+16:53:17.747  +00991ms  #r398  [enCurso]  trabajador 1, intento 1
+16:53:17.747  +00991ms  #r446  inicio GET /perfume/33519?retraso=300 (intento 1)
+16:53:17.866  +01111ms  #r443  fin red 200 (352 ms, 0 KB)
+16:53:17.866  +01111ms  #r395  [terminada]  tras 1 intento(s)
+16:53:17.866  +01111ms  #r399  [enCurso]  trabajador 2, intento 1
+16:53:17.866  +01111ms  #r447  inicio GET /perfume/17?retraso=300 (intento 1)
+16:53:17.873  +01117ms  #r444  fin red 200 (353 ms, 0 KB)
+16:53:17.873  +01117ms  #r396  [terminada]  tras 1 intento(s)
+16:53:17.873  +01117ms  #r400  [enCurso]  trabajador 4, intento 1
+16:53:17.873  +01117ms  #r448  inicio GET /perfume/9828?retraso=300 (intento 1)
+16:53:17.873  +01117ms  #r445  fin red 200 (353 ms, 0 KB)
+16:53:17.873  +01117ms  #r397  [terminada]  tras 1 intento(s)
+16:53:17.873  +01117ms  #r401  [enCurso]  trabajador 3, intento 1
+16:53:17.873  +01117ms  #r449  inicio GET /perfume/631?retraso=300 (intento 1)
+16:53:18.062  +01306ms  #r446  fin red 200 (314 ms, 0 KB)
+16:53:18.062  +01306ms  #r398  [terminada]  tras 1 intento(s)
+16:53:18.062  +01306ms  #r402  [enCurso]  trabajador 1, intento 1
+16:53:18.062  +01306ms  #r450  inicio GET /perfume/13016?retraso=300 (intento 1)
+16:53:18.222  +01465ms  #r447  fin red 200 (354 ms, 0 KB)
+16:53:18.222  +01465ms  #r399  [terminada]  tras 1 intento(s)
+16:53:18.222  +01465ms  #r403  [enCurso]  trabajador 2, intento 1
+16:53:18.222  +01465ms  #r451  inicio GET /perfume/632?retraso=300 (intento 1)
+16:53:18.227  +01470ms  #r449  fin red 200 (353 ms, 0 KB)
+16:53:18.227  +01470ms  #r401  [terminada]  tras 1 intento(s)
+16:53:18.227  +01470ms  #r404  [enCurso]  trabajador 3, intento 1
+16:53:18.227  +01471ms  #r452  inicio GET /perfume/253?retraso=300 (intento 1)
+16:53:18.228  +01471ms  #r448  fin red 200 (354 ms, 0 KB)
+16:53:18.228  +01471ms  #r400  [terminada]  tras 1 intento(s)
+16:53:18.228  +01471ms  #r405  [enCurso]  trabajador 4, intento 1
+16:53:18.228  +01471ms  #r453  inicio GET /perfume/1834?retraso=300 (intento 1)
+16:53:18.377  +01620ms  #r450  fin red 200 (314 ms, 0 KB)
+16:53:18.377  +01620ms  #r402  [terminada]  tras 1 intento(s)
+16:53:18.377  +01620ms  #r406  [enCurso]  trabajador 1, intento 1
+16:53:18.377  +01621ms  #r454  inicio GET /perfume/5521?retraso=300 (intento 1)
+16:53:18.575  +01819ms  #r451  fin red 200 (354 ms, 0 KB)
+16:53:18.575  +01820ms  #r403  [terminada]  tras 1 intento(s)
+16:53:18.575  +01820ms  #r407  [enCurso]  trabajador 2, intento 1
+16:53:18.575  +01820ms  #r455  inicio GET /perfume/430?retraso=300 (intento 1)
+16:53:18.579  +01824ms  #r453  fin red 200 (352 ms, 0 KB)
+16:53:18.579  +01824ms  #r405  [terminada]  tras 1 intento(s)
+16:53:18.579  +01824ms  #r408  [enCurso]  trabajador 4, intento 1
+16:53:18.579  +01824ms  #r456  inicio GET /perfume/410?retraso=300 (intento 1)
+16:53:18.580  +01824ms  #r452  fin red 200 (353 ms, 0 KB)
+16:53:18.580  +01824ms  #r404  [terminada]  tras 1 intento(s)
+16:53:18.580  +01824ms  #r409  [enCurso]  trabajador 3, intento 1
+16:53:18.580  +01824ms  #r457  inicio GET /perfume/34696?retraso=300 (intento 1)
+16:53:18.693  +01937ms  #r454  fin red 200 (316 ms, 0 KB)
+16:53:18.693  +01937ms  #r406  [terminada]  tras 1 intento(s)
+16:53:18.693  +01937ms  #r410  [enCurso]  trabajador 1, intento 1
+16:53:18.693  +01937ms  #r458  inicio GET /perfume/1733?retraso=300 (intento 1)
+16:53:18.929  +02173ms  #r455  fin red 200 (353 ms, 0 KB)
+16:53:18.929  +02173ms  #r407  [terminada]  tras 1 intento(s)
+16:53:18.929  +02173ms  #r411  [enCurso]  trabajador 2, intento 1
+16:53:18.929  +02173ms  #r459  inicio GET /perfume/3747?retraso=300 (intento 1)
+16:53:18.934  +02177ms  #r457  fin red 200 (352 ms, 0 KB)
+16:53:18.934  +02177ms  #r409  [terminada]  tras 1 intento(s)
+16:53:18.934  +02177ms  #r412  [enCurso]  trabajador 3, intento 1
+16:53:18.934  +02177ms  #r460  inicio GET /perfume/39681?retraso=300 (intento 1)
+16:53:18.934  +02178ms  #r456  fin red 200 (354 ms, 1 KB)
+16:53:18.934  +02178ms  #r408  [terminada]  tras 1 intento(s)
+16:53:18.934  +02178ms  #r413  [enCurso]  trabajador 4, intento 1
+16:53:18.934  +02178ms  #r461  inicio GET /perfume/50757?retraso=300 (intento 1)
+16:53:19.009  +02253ms  #r458  fin red 200 (315 ms, 0 KB)
+16:53:19.009  +02253ms  #r410  [terminada]  tras 1 intento(s)
+16:53:19.009  +02253ms  #r414  [enCurso]  trabajador 1, intento 1
+16:53:19.010  +02253ms  #r462  inicio GET /perfume/31623?retraso=300 (intento 1)
+16:53:19.284  +02528ms  #r459  fin red 200 (354 ms, 0 KB)
+16:53:19.284  +02528ms  #r411  [terminada]  tras 1 intento(s)
+16:53:19.284  +02528ms  #r415  [enCurso]  trabajador 2, intento 1
+16:53:19.284  +02528ms  #r463  inicio GET /perfume/40031?retraso=300 (intento 1)
+16:53:19.286  +02529ms  #r460  fin red 200 (352 ms, 1 KB)
+16:53:19.286  +02529ms  #r412  [terminada]  tras 1 intento(s)
+16:53:19.286  +02529ms  #r416  [enCurso]  trabajador 3, intento 1
+16:53:19.286  +02529ms  #r464  inicio GET /perfume/228?retraso=300 (intento 1)
+16:53:19.286  +02530ms  #r461  fin red 200 (352 ms, 0 KB)
+16:53:19.286  +02530ms  #r413  [terminada]  tras 1 intento(s)
+16:53:19.286  +02530ms  #r417  [enCurso]  trabajador 4, intento 1
+16:53:19.286  +02530ms  #r465  inicio GET /perfume/61856?retraso=300 (intento 1)
+16:53:19.325  +02569ms  #r462  fin red 200 (315 ms, 0 KB)
+16:53:19.325  +02569ms  #r414  [terminada]  tras 1 intento(s)
+16:53:19.325  +02569ms  #r418  [enCurso]  trabajador 1, intento 1
+16:53:19.325  +02569ms  #r466  inicio GET /perfume/1460?retraso=300 (intento 1)
+16:53:19.637  +02881ms  #r463  fin red 200 (353 ms, 0 KB)
+16:53:19.638  +02881ms  #r415  [terminada]  tras 1 intento(s)
+16:53:19.638  +02881ms  #r419  [enCurso]  trabajador 2, intento 1
+16:53:19.638  +02881ms  #r467  inicio GET /perfume/276?retraso=300 (intento 1)
+16:53:19.639  +02882ms  #r464  fin red 200 (353 ms, 1 KB)
+16:53:19.639  +02882ms  #r416  [terminada]  tras 1 intento(s)
+16:53:19.639  +02882ms  #r420  [enCurso]  trabajador 3, intento 1
+16:53:19.639  +02882ms  #r468  inicio GET /perfume/75805?retraso=300 (intento 1)
+16:53:19.639  +02883ms  #r465  fin red 200 (352 ms, 0 KB)
+16:53:19.639  +02883ms  #r417  [terminada]  tras 1 intento(s)
+16:53:19.639  +02883ms  #r421  [enCurso]  trabajador 4, intento 1
+16:53:19.639  +02883ms  #r469  inicio GET /perfume/9099?retraso=300 (intento 1)
+16:53:19.640  +02884ms  #r466  fin red 200 (314 ms, 0 KB)
+16:53:19.640  +02884ms  #r418  [terminada]  tras 1 intento(s)
+16:53:19.640  +02884ms  #r422  [enCurso]  trabajador 1, intento 1
+16:53:19.640  +02884ms  #r470  inicio GET /perfume/2318?retraso=300 (intento 1)
+16:53:19.954  +03198ms  #r470  fin red 200 (314 ms, 0 KB)
+16:53:19.954  +03198ms  #r422  [terminada]  tras 1 intento(s)
+16:53:19.954  +03198ms  #r423  [enCurso]  trabajador 1, intento 1
+16:53:19.955  +03198ms  #r471  inicio GET /perfume/209?retraso=300 (intento 1)
+16:53:19.991  +03235ms  #r467  fin red 200 (353 ms, 1 KB)
+16:53:19.991  +03235ms  #r419  [terminada]  tras 1 intento(s)
+16:53:19.991  +03235ms  #r424  [enCurso]  trabajador 2, intento 1
+16:53:19.991  +03235ms  #r472  inicio GET /perfume/8069?retraso=300 (intento 1)
+16:53:19.991  +03235ms  #r468  fin red 200 (352 ms, 0 KB)
+16:53:19.991  +03235ms  #r420  [terminada]  tras 1 intento(s)
+16:53:19.991  +03235ms  #r425  [enCurso]  trabajador 3, intento 1
+16:53:19.991  +03236ms  #r473  inicio GET /perfume/18453?retraso=300 (intento 1)
+16:53:19.992  +03236ms  #r469  fin red 200 (352 ms, 0 KB)
+16:53:19.992  +03236ms  #r421  [terminada]  tras 1 intento(s)
+16:53:19.992  +03236ms  #r426  [enCurso]  trabajador 4, intento 1
+16:53:19.992  +03236ms  #r474  inicio GET /perfume/81642?retraso=300 (intento 1)
+16:53:20.268  +03512ms  #r471  fin red 200 (313 ms, 0 KB)
+16:53:20.268  +03512ms  #r423  [terminada]  tras 1 intento(s)
+16:53:20.268  +03512ms  #r427  [enCurso]  trabajador 1, intento 1
+16:53:20.269  +03512ms  #r475  inicio GET /perfume/56077?retraso=300 (intento 1)
+16:53:20.344  +03588ms  #r472  fin red 200 (353 ms, 0 KB)
+16:53:20.344  +03588ms  #r424  [terminada]  tras 1 intento(s)
+16:53:20.344  +03588ms  #r428  [enCurso]  trabajador 2, intento 1
+16:53:20.344  +03588ms  #r476  inicio GET /perfume/6086?retraso=300 (intento 1)
+16:53:20.345  +03589ms  #r473  fin red 200 (353 ms, 0 KB)
+16:53:20.345  +03589ms  #r425  [terminada]  tras 1 intento(s)
+16:53:20.345  +03589ms  #r429  [enCurso]  trabajador 3, intento 1
+16:53:20.345  +03589ms  #r477  inicio GET /perfume/z4Eo8xoWcxCGBfE16YTt?retraso=300 (intento 1)
+16:53:20.345  +03589ms  #r474  fin red 200 (353 ms, 0 KB)
+16:53:20.345  +03589ms  #r426  [terminada]  tras 1 intento(s)
+16:53:20.345  +03589ms  #r430  [enCurso]  trabajador 4, intento 1
+16:53:20.345  +03589ms  #r478  inicio GET /perfume/507?retraso=300 (intento 1)
+16:53:20.584  +03827ms  #r475  fin red 200 (315 ms, 0 KB)
+16:53:20.584  +03827ms  #r427  [terminada]  tras 1 intento(s)
+16:53:20.584  +03827ms  #r431  [enCurso]  trabajador 1, intento 1
+16:53:20.584  +03828ms  #r479  inicio GET /perfume/62615?retraso=300 (intento 1)
+16:53:20.698  +03942ms  #r476  fin red 200 (354 ms, 0 KB)
+16:53:20.699  +03943ms  #r428  [terminada]  tras 1 intento(s)
+16:53:20.699  +03943ms  #r432  [enCurso]  trabajador 2, intento 1
+16:53:20.699  +03943ms  #r480  inicio GET /perfume/53?retraso=300 (intento 1)
+16:53:20.699  +03943ms  #r478  fin red 200 (353 ms, 0 KB)
+16:53:20.699  +03943ms  #r430  [terminada]  tras 1 intento(s)
+16:53:20.699  +03943ms  #r433  [enCurso]  trabajador 4, intento 1
+16:53:20.699  +03943ms  #r481  inicio GET /perfume/988?retraso=300 (intento 1)
+16:53:20.700  +03943ms  #r477  fin red 200 (354 ms, 1 KB)
+16:53:20.700  +03943ms  #r429  [terminada]  tras 1 intento(s)
+16:53:20.898  +04142ms  #r479  fin red 200 (314 ms, 0 KB)
+16:53:20.898  +04142ms  #r431  [terminada]  tras 1 intento(s)
+16:53:21.053  +04297ms  #r480  fin red 200 (354 ms, 0 KB)
+16:53:21.053  +04297ms  #r432  [terminada]  tras 1 intento(s)
+16:53:21.054  +04298ms  #r481  fin red 200 (354 ms, 0 KB)
+16:53:21.054  +04298ms  #r433  [terminada]  tras 1 intento(s)
+--- K=8, repetición 1: 2123 ms, fallidas: 0 ---
+16:53:29.556  +00000ms  #r674  [enCola]  encolada
+16:53:29.556  +00000ms  #r675  [enCola]  encolada
+16:53:29.556  +00000ms  #r676  [enCola]  encolada
+16:53:29.556  +00000ms  #r677  [enCola]  encolada
+16:53:29.556  +00000ms  #r678  [enCola]  encolada
+16:53:29.556  +00000ms  #r679  [enCola]  encolada
+16:53:29.556  +00000ms  #r680  [enCola]  encolada
+16:53:29.556  +00000ms  #r681  [enCola]  encolada
+16:53:29.556  +00000ms  #r682  [enCola]  encolada
+16:53:29.556  +00000ms  #r683  [enCola]  encolada
+16:53:29.556  +00000ms  #r684  [enCola]  encolada
+16:53:29.556  +00000ms  #r685  [enCola]  encolada
+16:53:29.556  +00000ms  #r686  [enCola]  encolada
+16:53:29.556  +00000ms  #r687  [enCola]  encolada
+16:53:29.556  +00000ms  #r688  [enCola]  encolada
+16:53:29.556  +00000ms  #r689  [enCola]  encolada
+16:53:29.556  +00000ms  #r690  [enCola]  encolada
+16:53:29.556  +00000ms  #r691  [enCola]  encolada
+16:53:29.556  +00000ms  #r692  [enCola]  encolada
+16:53:29.556  +00000ms  #r693  [enCola]  encolada
+16:53:29.556  +00000ms  #r694  [enCola]  encolada
+16:53:29.556  +00000ms  #r695  [enCola]  encolada
+16:53:29.556  +00000ms  #r696  [enCola]  encolada
+16:53:29.556  +00000ms  #r697  [enCola]  encolada
+16:53:29.557  +00000ms  #r698  [enCola]  encolada
+16:53:29.557  +00000ms  #r699  [enCola]  encolada
+16:53:29.557  +00000ms  #r700  [enCola]  encolada
+16:53:29.557  +00000ms  #r701  [enCola]  encolada
+16:53:29.557  +00000ms  #r702  [enCola]  encolada
+16:53:29.557  +00000ms  #r703  [enCola]  encolada
+16:53:29.557  +00000ms  #r704  [enCola]  encolada
+16:53:29.557  +00000ms  #r705  [enCola]  encolada
+16:53:29.557  +00000ms  #r706  [enCola]  encolada
+16:53:29.557  +00000ms  #r707  [enCola]  encolada
+16:53:29.557  +00000ms  #r708  [enCola]  encolada
+16:53:29.557  +00000ms  #r709  [enCola]  encolada
+16:53:29.557  +00000ms  #r710  [enCola]  encolada
+16:53:29.557  +00000ms  #r711  [enCola]  encolada
+16:53:29.557  +00000ms  #r712  [enCola]  encolada
+16:53:29.557  +00000ms  #r713  [enCola]  encolada
+16:53:29.557  +00000ms  #r714  [enCola]  encolada
+16:53:29.557  +00000ms  #r715  [enCola]  encolada
+16:53:29.557  +00000ms  #r716  [enCola]  encolada
+16:53:29.557  +00000ms  #r717  [enCola]  encolada
+16:53:29.557  +00000ms  #r718  [enCola]  encolada
+16:53:29.557  +00000ms  #r719  [enCola]  encolada
+16:53:29.557  +00000ms  #r720  [enCola]  encolada
+16:53:29.557  +00000ms  #r721  [enCola]  encolada
+16:53:29.557  +00000ms  #r674  [enCurso]  trabajador 1, intento 1
+16:53:29.557  +00000ms  #r722  inicio GET /perfume/485?retraso=300 (intento 1)
+16:53:29.557  +00000ms  #r675  [enCurso]  trabajador 2, intento 1
+16:53:29.557  +00000ms  #r723  inicio GET /perfume/707?retraso=300 (intento 1)
+16:53:29.557  +00000ms  #r676  [enCurso]  trabajador 3, intento 1
+16:53:29.557  +00000ms  #r724  inicio GET /perfume/704?retraso=300 (intento 1)
+16:53:29.557  +00000ms  #r677  [enCurso]  trabajador 4, intento 1
+16:53:29.557  +00000ms  #r725  inicio GET /perfume/14982?retraso=300 (intento 1)
+16:53:29.557  +00000ms  #r678  [enCurso]  trabajador 5, intento 1
+16:53:29.557  +00000ms  #r726  inicio GET /perfume/611?retraso=300 (intento 1)
+16:53:29.557  +00000ms  #r679  [enCurso]  trabajador 6, intento 1
+16:53:29.557  +00000ms  #r727  inicio GET /perfume/25324?retraso=300 (intento 1)
+16:53:29.557  +00000ms  #r680  [enCurso]  trabajador 7, intento 1
+16:53:29.557  +00000ms  #r728  inicio GET /perfume/1018?retraso=300 (intento 1)
+16:53:29.557  +00000ms  #r681  [enCurso]  trabajador 8, intento 1
+16:53:29.557  +00000ms  #r729  inicio GET /perfume/mHFrJdURJN6FGwlCRc1u?retraso=300 (intento 1)
+16:53:29.879  +00323ms  #r722  fin red 200 (322 ms, 0 KB)
+16:53:29.879  +00323ms  #r674  [terminada]  tras 1 intento(s)
+16:53:29.879  +00323ms  #r682  [enCurso]  trabajador 1, intento 1
+16:53:29.879  +00323ms  #r730  inicio GET /perfume/219?retraso=300 (intento 1)
+16:53:29.904  +00348ms  #r727  fin red 200 (347 ms, 0 KB)
+16:53:29.904  +00348ms  #r679  [terminada]  tras 1 intento(s)
+16:53:29.904  +00348ms  #r683  [enCurso]  trabajador 6, intento 1
+16:53:29.904  +00348ms  #r731  inicio GET /perfume/210?retraso=300 (intento 1)
+16:53:29.904  +00348ms  #r726  fin red 200 (347 ms, 0 KB)
+16:53:29.904  +00348ms  #r678  [terminada]  tras 1 intento(s)
+16:53:29.904  +00348ms  #r684  [enCurso]  trabajador 5, intento 1
+16:53:29.905  +00348ms  #r732  inicio GET /perfume/1825?retraso=300 (intento 1)
+16:53:29.907  +00351ms  #r729  fin red 200 (350 ms, 1 KB)
+16:53:29.907  +00351ms  #r681  [terminada]  tras 1 intento(s)
+16:53:29.907  +00351ms  #r685  [enCurso]  trabajador 8, intento 1
+16:53:29.907  +00351ms  #r733  inicio GET /perfume/uul8lcG4TzPoq8CiF8IE?retraso=300 (intento 1)
+16:53:29.908  +00352ms  #r728  fin red 200 (351 ms, 1 KB)
+16:53:29.908  +00352ms  #r680  [terminada]  tras 1 intento(s)
+16:53:29.908  +00352ms  #r686  [enCurso]  trabajador 7, intento 1
+16:53:29.908  +00352ms  #r734  inicio GET /perfume/33519?retraso=300 (intento 1)
+16:53:29.910  +00354ms  #r724  fin red 200 (354 ms, 1 KB)
+16:53:29.911  +00354ms  #r676  [terminada]  tras 1 intento(s)
+16:53:29.911  +00354ms  #r687  [enCurso]  trabajador 3, intento 1
+16:53:29.911  +00354ms  #r735  inicio GET /perfume/17?retraso=300 (intento 1)
+16:53:29.911  +00355ms  #r723  fin red 200 (354 ms, 0 KB)
+16:53:29.911  +00355ms  #r675  [terminada]  tras 1 intento(s)
+16:53:29.911  +00355ms  #r688  [enCurso]  trabajador 2, intento 1
+16:53:29.911  +00355ms  #r736  inicio GET /perfume/9828?retraso=300 (intento 1)
+16:53:29.912  +00356ms  #r725  fin red 200 (355 ms, 0 KB)
+16:53:29.912  +00356ms  #r677  [terminada]  tras 1 intento(s)
+16:53:29.912  +00356ms  #r689  [enCurso]  trabajador 4, intento 1
+16:53:29.912  +00356ms  #r737  inicio GET /perfume/631?retraso=300 (intento 1)
+16:53:30.193  +00637ms  #r730  fin red 200 (314 ms, 0 KB)
+16:53:30.193  +00637ms  #r682  [terminada]  tras 1 intento(s)
+16:53:30.193  +00637ms  #r690  [enCurso]  trabajador 1, intento 1
+16:53:30.193  +00637ms  #r738  inicio GET /perfume/13016?retraso=300 (intento 1)
+16:53:30.216  +00660ms  #r731  fin red 200 (311 ms, 0 KB)
+16:53:30.216  +00660ms  #r683  [terminada]  tras 1 intento(s)
+16:53:30.216  +00660ms  #r691  [enCurso]  trabajador 6, intento 1
+16:53:30.216  +00660ms  #r739  inicio GET /perfume/632?retraso=300 (intento 1)
+16:53:30.217  +00661ms  #r732  fin red 200 (313 ms, 0 KB)
+16:53:30.217  +00661ms  #r684  [terminada]  tras 1 intento(s)
+16:53:30.217  +00661ms  #r692  [enCurso]  trabajador 5, intento 1
+16:53:30.217  +00661ms  #r740  inicio GET /perfume/253?retraso=300 (intento 1)
+16:53:30.219  +00663ms  #r733  fin red 200 (312 ms, 0 KB)
+16:53:30.219  +00663ms  #r685  [terminada]  tras 1 intento(s)
+16:53:30.219  +00663ms  #r693  [enCurso]  trabajador 8, intento 1
+16:53:30.219  +00663ms  #r741  inicio GET /perfume/1834?retraso=300 (intento 1)
+16:53:30.222  +00666ms  #r734  fin red 200 (313 ms, 0 KB)
+16:53:30.222  +00666ms  #r686  [terminada]  tras 1 intento(s)
+16:53:30.222  +00666ms  #r694  [enCurso]  trabajador 7, intento 1
+16:53:30.222  +00666ms  #r742  inicio GET /perfume/5521?retraso=300 (intento 1)
+16:53:30.262  +00706ms  #r735  fin red 200 (351 ms, 0 KB)
+16:53:30.262  +00706ms  #r687  [terminada]  tras 1 intento(s)
+16:53:30.262  +00706ms  #r695  [enCurso]  trabajador 3, intento 1
+16:53:30.262  +00706ms  #r743  inicio GET /perfume/430?retraso=300 (intento 1)
+16:53:30.263  +00707ms  #r736  fin red 200 (351 ms, 0 KB)
+16:53:30.263  +00707ms  #r688  [terminada]  tras 1 intento(s)
+16:53:30.263  +00707ms  #r696  [enCurso]  trabajador 2, intento 1
+16:53:30.263  +00707ms  #r744  inicio GET /perfume/410?retraso=300 (intento 1)
+16:53:30.263  +00707ms  #r737  fin red 200 (351 ms, 0 KB)
+16:53:30.263  +00707ms  #r689  [terminada]  tras 1 intento(s)
+16:53:30.263  +00707ms  #r697  [enCurso]  trabajador 4, intento 1
+16:53:30.263  +00707ms  #r745  inicio GET /perfume/34696?retraso=300 (intento 1)
+16:53:30.508  +00952ms  #r738  fin red 200 (314 ms, 0 KB)
+16:53:30.508  +00952ms  #r690  [terminada]  tras 1 intento(s)
+16:53:30.508  +00952ms  #r698  [enCurso]  trabajador 1, intento 1
+16:53:30.508  +00952ms  #r746  inicio GET /perfume/1733?retraso=300 (intento 1)
+16:53:30.530  +00974ms  #r740  fin red 200 (313 ms, 0 KB)
+16:53:30.530  +00974ms  #r692  [terminada]  tras 1 intento(s)
+16:53:30.530  +00974ms  #r699  [enCurso]  trabajador 5, intento 1
+16:53:30.530  +00974ms  #r747  inicio GET /perfume/3747?retraso=300 (intento 1)
+16:53:30.533  +00977ms  #r739  fin red 200 (317 ms, 0 KB)
+16:53:30.533  +00977ms  #r691  [terminada]  tras 1 intento(s)
+16:53:30.533  +00977ms  #r700  [enCurso]  trabajador 6, intento 1
+16:53:30.533  +00977ms  #r748  inicio GET /perfume/39681?retraso=300 (intento 1)
+16:53:30.534  +00978ms  #r741  fin red 200 (314 ms, 0 KB)
+16:53:30.534  +00978ms  #r693  [terminada]  tras 1 intento(s)
+16:53:30.534  +00978ms  #r701  [enCurso]  trabajador 8, intento 1
+16:53:30.534  +00978ms  #r749  inicio GET /perfume/50757?retraso=300 (intento 1)
+16:53:30.540  +00985ms  #r742  fin red 200 (318 ms, 0 KB)
+16:53:30.541  +00985ms  #r694  [terminada]  tras 1 intento(s)
+16:53:30.541  +00985ms  #r702  [enCurso]  trabajador 7, intento 1
+16:53:30.541  +00985ms  #r750  inicio GET /perfume/31623?retraso=300 (intento 1)
+16:53:30.615  +01059ms  #r745  fin red 200 (351 ms, 0 KB)
+16:53:30.615  +01059ms  #r697  [terminada]  tras 1 intento(s)
+16:53:30.615  +01059ms  #r703  [enCurso]  trabajador 4, intento 1
+16:53:30.615  +01059ms  #r751  inicio GET /perfume/40031?retraso=300 (intento 1)
+16:53:30.616  +01059ms  #r743  fin red 200 (353 ms, 0 KB)
+16:53:30.616  +01059ms  #r695  [terminada]  tras 1 intento(s)
+16:53:30.616  +01059ms  #r704  [enCurso]  trabajador 3, intento 1
+16:53:30.616  +01059ms  #r752  inicio GET /perfume/228?retraso=300 (intento 1)
+16:53:30.616  +01060ms  #r744  fin red 200 (353 ms, 1 KB)
+16:53:30.616  +01060ms  #r696  [terminada]  tras 1 intento(s)
+16:53:30.616  +01060ms  #r705  [enCurso]  trabajador 2, intento 1
+16:53:30.616  +01060ms  #r753  inicio GET /perfume/61856?retraso=300 (intento 1)
+16:53:30.824  +01268ms  #r746  fin red 200 (315 ms, 0 KB)
+16:53:30.824  +01268ms  #r698  [terminada]  tras 1 intento(s)
+16:53:30.824  +01268ms  #r706  [enCurso]  trabajador 1, intento 1
+16:53:30.824  +01268ms  #r754  inicio GET /perfume/1460?retraso=300 (intento 1)
+16:53:30.844  +01287ms  #r747  fin red 200 (312 ms, 0 KB)
+16:53:30.844  +01287ms  #r699  [terminada]  tras 1 intento(s)
+16:53:30.844  +01287ms  #r707  [enCurso]  trabajador 5, intento 1
+16:53:30.844  +01287ms  #r755  inicio GET /perfume/276?retraso=300 (intento 1)
+16:53:30.848  +01292ms  #r748  fin red 200 (314 ms, 1 KB)
+16:53:30.848  +01292ms  #r700  [terminada]  tras 1 intento(s)
+16:53:30.848  +01292ms  #r708  [enCurso]  trabajador 6, intento 1
+16:53:30.848  +01292ms  #r756  inicio GET /perfume/75805?retraso=300 (intento 1)
+16:53:30.849  +01292ms  #r749  fin red 200 (314 ms, 0 KB)
+16:53:30.849  +01292ms  #r701  [terminada]  tras 1 intento(s)
+16:53:30.849  +01292ms  #r709  [enCurso]  trabajador 8, intento 1
+16:53:30.849  +01292ms  #r757  inicio GET /perfume/9099?retraso=300 (intento 1)
+16:53:30.855  +01298ms  #r750  fin red 200 (313 ms, 0 KB)
+16:53:30.855  +01298ms  #r702  [terminada]  tras 1 intento(s)
+16:53:30.855  +01298ms  #r710  [enCurso]  trabajador 7, intento 1
+16:53:30.855  +01298ms  #r758  inicio GET /perfume/2318?retraso=300 (intento 1)
+16:53:30.969  +01413ms  #r751  fin red 200 (354 ms, 0 KB)
+16:53:30.969  +01413ms  #r703  [terminada]  tras 1 intento(s)
+16:53:30.969  +01413ms  #r711  [enCurso]  trabajador 4, intento 1
+16:53:30.969  +01413ms  #r759  inicio GET /perfume/209?retraso=300 (intento 1)
+16:53:30.970  +01414ms  #r753  fin red 200 (354 ms, 0 KB)
+16:53:30.970  +01414ms  #r705  [terminada]  tras 1 intento(s)
+16:53:30.970  +01414ms  #r712  [enCurso]  trabajador 2, intento 1
+16:53:30.970  +01414ms  #r760  inicio GET /perfume/8069?retraso=300 (intento 1)
+16:53:30.971  +01414ms  #r752  fin red 200 (354 ms, 1 KB)
+16:53:30.971  +01414ms  #r704  [terminada]  tras 1 intento(s)
+16:53:30.971  +01414ms  #r713  [enCurso]  trabajador 3, intento 1
+16:53:30.971  +01414ms  #r761  inicio GET /perfume/18453?retraso=300 (intento 1)
+16:53:31.138  +01582ms  #r754  fin red 200 (313 ms, 0 KB)
+16:53:31.138  +01582ms  #r706  [terminada]  tras 1 intento(s)
+16:53:31.138  +01582ms  #r714  [enCurso]  trabajador 1, intento 1
+16:53:31.138  +01582ms  #r762  inicio GET /perfume/81642?retraso=300 (intento 1)
+16:53:31.159  +01603ms  #r755  fin red 200 (316 ms, 1 KB)
+16:53:31.159  +01603ms  #r707  [terminada]  tras 1 intento(s)
+16:53:31.159  +01603ms  #r715  [enCurso]  trabajador 5, intento 1
+16:53:31.159  +01603ms  #r763  inicio GET /perfume/56077?retraso=300 (intento 1)
+16:53:31.161  +01605ms  #r757  fin red 200 (313 ms, 0 KB)
+16:53:31.161  +01605ms  #r709  [terminada]  tras 1 intento(s)
+16:53:31.161  +01605ms  #r716  [enCurso]  trabajador 8, intento 1
+16:53:31.161  +01605ms  #r764  inicio GET /perfume/6086?retraso=300 (intento 1)
+16:53:31.163  +01606ms  #r756  fin red 200 (314 ms, 0 KB)
+16:53:31.163  +01606ms  #r708  [terminada]  tras 1 intento(s)
+16:53:31.163  +01606ms  #r717  [enCurso]  trabajador 6, intento 1
+16:53:31.163  +01606ms  #r765  inicio GET /perfume/z4Eo8xoWcxCGBfE16YTt?retraso=300 (intento 1)
+16:53:31.173  +01616ms  #r758  fin red 200 (317 ms, 0 KB)
+16:53:31.173  +01616ms  #r710  [terminada]  tras 1 intento(s)
+16:53:31.173  +01616ms  #r718  [enCurso]  trabajador 7, intento 1
+16:53:31.173  +01616ms  #r766  inicio GET /perfume/507?retraso=300 (intento 1)
+16:53:31.324  +01768ms  #r760  fin red 200 (353 ms, 0 KB)
+16:53:31.324  +01768ms  #r712  [terminada]  tras 1 intento(s)
+16:53:31.324  +01768ms  #r719  [enCurso]  trabajador 2, intento 1
+16:53:31.324  +01768ms  #r767  inicio GET /perfume/62615?retraso=300 (intento 1)
+16:53:31.325  +01768ms  #r759  fin red 200 (355 ms, 0 KB)
+16:53:31.325  +01768ms  #r711  [terminada]  tras 1 intento(s)
+16:53:31.325  +01768ms  #r720  [enCurso]  trabajador 4, intento 1
+16:53:31.325  +01768ms  #r768  inicio GET /perfume/53?retraso=300 (intento 1)
+16:53:31.325  +01769ms  #r761  fin red 200 (354 ms, 0 KB)
+16:53:31.325  +01769ms  #r713  [terminada]  tras 1 intento(s)
+16:53:31.325  +01769ms  #r721  [enCurso]  trabajador 3, intento 1
+16:53:31.325  +01769ms  #r769  inicio GET /perfume/988?retraso=300 (intento 1)
+16:53:31.455  +01899ms  #r762  fin red 200 (316 ms, 0 KB)
+16:53:31.455  +01899ms  #r714  [terminada]  tras 1 intento(s)
+16:53:31.473  +01917ms  #r763  fin red 200 (314 ms, 0 KB)
+16:53:31.473  +01917ms  #r715  [terminada]  tras 1 intento(s)
+16:53:31.476  +01920ms  #r764  fin red 200 (314 ms, 0 KB)
+16:53:31.476  +01920ms  #r716  [terminada]  tras 1 intento(s)
+16:53:31.476  +01920ms  #r765  fin red 200 (313 ms, 1 KB)
+16:53:31.476  +01920ms  #r717  [terminada]  tras 1 intento(s)
+16:53:31.488  +01932ms  #r766  fin red 200 (315 ms, 0 KB)
+16:53:31.488  +01932ms  #r718  [terminada]  tras 1 intento(s)
+16:53:31.679  +02122ms  #r767  fin red 200 (354 ms, 0 KB)
+16:53:31.679  +02122ms  #r719  [terminada]  tras 1 intento(s)
+16:53:31.679  +02123ms  #r768  fin red 200 (354 ms, 0 KB)
+16:53:31.679  +02123ms  #r720  [terminada]  tras 1 intento(s)
+16:53:31.679  +02123ms  #r769  fin red 200 (354 ms, 0 KB)
+16:53:31.679  +02123ms  #r721  [terminada]  tras 1 intento(s)
+--- K=16, repetición 1: 1862 ms, fallidas: 0 ---
+16:53:35.950  +00000ms  #r962  [enCola]  encolada
+16:53:35.950  +00000ms  #r963  [enCola]  encolada
+16:53:35.950  +00000ms  #r964  [enCola]  encolada
+16:53:35.950  +00000ms  #r965  [enCola]  encolada
+16:53:35.950  +00000ms  #r966  [enCola]  encolada
+16:53:35.950  +00000ms  #r967  [enCola]  encolada
+16:53:35.950  +00000ms  #r968  [enCola]  encolada
+16:53:35.950  +00000ms  #r969  [enCola]  encolada
+16:53:35.950  +00000ms  #r970  [enCola]  encolada
+16:53:35.950  +00000ms  #r971  [enCola]  encolada
+16:53:35.950  +00000ms  #r972  [enCola]  encolada
+16:53:35.950  +00000ms  #r973  [enCola]  encolada
+16:53:35.950  +00000ms  #r974  [enCola]  encolada
+16:53:35.950  +00000ms  #r975  [enCola]  encolada
+16:53:35.950  +00000ms  #r976  [enCola]  encolada
+16:53:35.950  +00000ms  #r977  [enCola]  encolada
+16:53:35.950  +00000ms  #r978  [enCola]  encolada
+16:53:35.950  +00000ms  #r979  [enCola]  encolada
+16:53:35.950  +00000ms  #r980  [enCola]  encolada
+16:53:35.950  +00000ms  #r981  [enCola]  encolada
+16:53:35.950  +00000ms  #r982  [enCola]  encolada
+16:53:35.950  +00000ms  #r983  [enCola]  encolada
+16:53:35.950  +00000ms  #r984  [enCola]  encolada
+16:53:35.950  +00000ms  #r985  [enCola]  encolada
+16:53:35.950  +00000ms  #r986  [enCola]  encolada
+16:53:35.950  +00000ms  #r987  [enCola]  encolada
+16:53:35.950  +00000ms  #r988  [enCola]  encolada
+16:53:35.950  +00000ms  #r989  [enCola]  encolada
+16:53:35.950  +00000ms  #r990  [enCola]  encolada
+16:53:35.950  +00000ms  #r991  [enCola]  encolada
+16:53:35.950  +00000ms  #r992  [enCola]  encolada
+16:53:35.950  +00000ms  #r993  [enCola]  encolada
+16:53:35.950  +00000ms  #r994  [enCola]  encolada
+16:53:35.950  +00000ms  #r995  [enCola]  encolada
+16:53:35.950  +00000ms  #r996  [enCola]  encolada
+16:53:35.950  +00000ms  #r997  [enCola]  encolada
+16:53:35.950  +00000ms  #r998  [enCola]  encolada
+16:53:35.950  +00000ms  #r999  [enCola]  encolada
+16:53:35.950  +00000ms  #r1000  [enCola]  encolada
+16:53:35.950  +00000ms  #r1001  [enCola]  encolada
+16:53:35.950  +00000ms  #r1002  [enCola]  encolada
+16:53:35.950  +00000ms  #r1003  [enCola]  encolada
+16:53:35.950  +00000ms  #r1004  [enCola]  encolada
+16:53:35.950  +00000ms  #r1005  [enCola]  encolada
+16:53:35.950  +00000ms  #r1006  [enCola]  encolada
+16:53:35.950  +00000ms  #r1007  [enCola]  encolada
+16:53:35.950  +00000ms  #r1008  [enCola]  encolada
+16:53:35.950  +00000ms  #r1009  [enCola]  encolada
+16:53:35.950  +00000ms  #r962  [enCurso]  trabajador 1, intento 1
+16:53:35.950  +00000ms  #r1010  inicio GET /perfume/485?retraso=300 (intento 1)
+16:53:35.950  +00000ms  #r963  [enCurso]  trabajador 2, intento 1
+16:53:35.950  +00000ms  #r1011  inicio GET /perfume/707?retraso=300 (intento 1)
+16:53:35.950  +00000ms  #r964  [enCurso]  trabajador 3, intento 1
+16:53:35.950  +00000ms  #r1012  inicio GET /perfume/704?retraso=300 (intento 1)
+16:53:35.950  +00000ms  #r965  [enCurso]  trabajador 4, intento 1
+16:53:35.950  +00000ms  #r1013  inicio GET /perfume/14982?retraso=300 (intento 1)
+16:53:35.950  +00000ms  #r966  [enCurso]  trabajador 5, intento 1
+16:53:35.950  +00000ms  #r1014  inicio GET /perfume/611?retraso=300 (intento 1)
+16:53:35.950  +00000ms  #r967  [enCurso]  trabajador 6, intento 1
+16:53:35.950  +00000ms  #r1015  inicio GET /perfume/25324?retraso=300 (intento 1)
+16:53:35.950  +00000ms  #r968  [enCurso]  trabajador 7, intento 1
+16:53:35.950  +00000ms  #r1016  inicio GET /perfume/1018?retraso=300 (intento 1)
+16:53:35.950  +00000ms  #r969  [enCurso]  trabajador 8, intento 1
+16:53:35.950  +00000ms  #r1017  inicio GET /perfume/mHFrJdURJN6FGwlCRc1u?retraso=300 (intento 1)
+16:53:35.951  +00000ms  #r970  [enCurso]  trabajador 9, intento 1
+16:53:35.951  +00000ms  #r1018  inicio GET /perfume/219?retraso=300 (intento 1)
+16:53:35.951  +00000ms  #r971  [enCurso]  trabajador 10, intento 1
+16:53:35.951  +00000ms  #r1019  inicio GET /perfume/210?retraso=300 (intento 1)
+16:53:35.951  +00000ms  #r972  [enCurso]  trabajador 11, intento 1
+16:53:35.951  +00000ms  #r1020  inicio GET /perfume/1825?retraso=300 (intento 1)
+16:53:35.951  +00000ms  #r973  [enCurso]  trabajador 12, intento 1
+16:53:35.951  +00000ms  #r1021  inicio GET /perfume/uul8lcG4TzPoq8CiF8IE?retraso=300 (intento 1)
+16:53:35.951  +00000ms  #r974  [enCurso]  trabajador 13, intento 1
+16:53:35.951  +00000ms  #r1022  inicio GET /perfume/33519?retraso=300 (intento 1)
+16:53:35.951  +00000ms  #r975  [enCurso]  trabajador 14, intento 1
+16:53:35.951  +00000ms  #r1023  inicio GET /perfume/17?retraso=300 (intento 1)
+16:53:35.951  +00000ms  #r976  [enCurso]  trabajador 15, intento 1
+16:53:35.951  +00000ms  #r1024  inicio GET /perfume/9828?retraso=300 (intento 1)
+16:53:35.951  +00000ms  #r977  [enCurso]  trabajador 16, intento 1
+16:53:35.951  +00000ms  #r1025  inicio GET /perfume/631?retraso=300 (intento 1)
+16:53:36.265  +00314ms  #r1015  fin red 200 (314 ms, 0 KB)
+16:53:36.265  +00314ms  #r967  [terminada]  tras 1 intento(s)
+16:53:36.265  +00315ms  #r978  [enCurso]  trabajador 6, intento 1
+16:53:36.265  +00315ms  #r1026  inicio GET /perfume/13016?retraso=300 (intento 1)
+16:53:36.265  +00315ms  #r1010  fin red 200 (315 ms, 0 KB)
+16:53:36.265  +00315ms  #r962  [terminada]  tras 1 intento(s)
+16:53:36.265  +00315ms  #r979  [enCurso]  trabajador 1, intento 1
+16:53:36.265  +00315ms  #r1027  inicio GET /perfume/632?retraso=300 (intento 1)
+16:53:36.266  +00316ms  #r1013  fin red 200 (315 ms, 0 KB)
+16:53:36.266  +00316ms  #r965  [terminada]  tras 1 intento(s)
+16:53:36.266  +00316ms  #r980  [enCurso]  trabajador 4, intento 1
+16:53:36.266  +00316ms  #r1028  inicio GET /perfume/253?retraso=300 (intento 1)
+16:53:36.267  +00317ms  #r1014  fin red 200 (317 ms, 0 KB)
+16:53:36.267  +00317ms  #r966  [terminada]  tras 1 intento(s)
+16:53:36.267  +00317ms  #r981  [enCurso]  trabajador 5, intento 1
+16:53:36.267  +00317ms  #r1029  inicio GET /perfume/1834?retraso=300 (intento 1)
+16:53:36.268  +00318ms  #r1017  fin red 200 (317 ms, 1 KB)
+16:53:36.268  +00318ms  #r969  [terminada]  tras 1 intento(s)
+16:53:36.268  +00318ms  #r982  [enCurso]  trabajador 8, intento 1
+16:53:36.268  +00318ms  #r1030  inicio GET /perfume/5521?retraso=300 (intento 1)
+16:53:36.303  +00352ms  #r1012  fin red 200 (352 ms, 1 KB)
+16:53:36.303  +00353ms  #r964  [terminada]  tras 1 intento(s)
+16:53:36.303  +00353ms  #r983  [enCurso]  trabajador 3, intento 1
+16:53:36.303  +00353ms  #r1031  inicio GET /perfume/430?retraso=300 (intento 1)
+16:53:36.303  +00353ms  #r1011  fin red 200 (353 ms, 0 KB)
+16:53:36.303  +00353ms  #r963  [terminada]  tras 1 intento(s)
+16:53:36.303  +00353ms  #r984  [enCurso]  trabajador 2, intento 1
+16:53:36.303  +00353ms  #r1032  inicio GET /perfume/410?retraso=300 (intento 1)
+16:53:36.305  +00354ms  #r1016  fin red 200 (353 ms, 1 KB)
+16:53:36.305  +00354ms  #r968  [terminada]  tras 1 intento(s)
+16:53:36.305  +00354ms  #r985  [enCurso]  trabajador 7, intento 1
+16:53:36.305  +00354ms  #r1033  inicio GET /perfume/34696?retraso=300 (intento 1)
+16:53:36.569  +00618ms  #r1018  fin red 200 (618 ms, 0 KB)
+16:53:36.569  +00618ms  #r970  [terminada]  tras 1 intento(s)
+16:53:36.569  +00618ms  #r986  [enCurso]  trabajador 9, intento 1
+16:53:36.569  +00618ms  #r1034  inicio GET /perfume/1733?retraso=300 (intento 1)
+16:53:36.570  +00619ms  #r1022  fin red 200 (618 ms, 0 KB)
+16:53:36.570  +00619ms  #r974  [terminada]  tras 1 intento(s)
+16:53:36.570  +00619ms  #r987  [enCurso]  trabajador 13, intento 1
+16:53:36.570  +00619ms  #r1035  inicio GET /perfume/3747?retraso=300 (intento 1)
+16:53:36.570  +00619ms  #r1023  fin red 200 (618 ms, 0 KB)
+16:53:36.570  +00619ms  #r975  [terminada]  tras 1 intento(s)
+16:53:36.570  +00619ms  #r988  [enCurso]  trabajador 14, intento 1
+16:53:36.570  +00619ms  #r1036  inicio GET /perfume/39681?retraso=300 (intento 1)
+16:53:36.571  +00620ms  #r1024  fin red 200 (619 ms, 0 KB)
+16:53:36.571  +00620ms  #r976  [terminada]  tras 1 intento(s)
+16:53:36.571  +00620ms  #r989  [enCurso]  trabajador 15, intento 1
+16:53:36.571  +00620ms  #r1037  inicio GET /perfume/50757?retraso=300 (intento 1)
+16:53:36.573  +00622ms  #r1020  fin red 200 (622 ms, 0 KB)
+16:53:36.573  +00622ms  #r972  [terminada]  tras 1 intento(s)
+16:53:36.573  +00622ms  #r990  [enCurso]  trabajador 11, intento 1
+16:53:36.573  +00622ms  #r1038  inicio GET /perfume/31623?retraso=300 (intento 1)
+16:53:36.582  +00632ms  #r1021  fin red 200 (632 ms, 0 KB)
+16:53:36.582  +00632ms  #r973  [terminada]  tras 1 intento(s)
+16:53:36.582  +00632ms  #r991  [enCurso]  trabajador 12, intento 1
+16:53:36.582  +00632ms  #r1039  inicio GET /perfume/40031?retraso=300 (intento 1)
+16:53:36.606  +00656ms  #r1025  fin red 200 (655 ms, 0 KB)
+16:53:36.606  +00656ms  #r977  [terminada]  tras 1 intento(s)
+16:53:36.606  +00656ms  #r992  [enCurso]  trabajador 16, intento 1
+16:53:36.606  +00656ms  #r1040  inicio GET /perfume/228?retraso=300 (intento 1)
+16:53:36.607  +00657ms  #r1019  fin red 200 (656 ms, 0 KB)
+16:53:36.607  +00657ms  #r971  [terminada]  tras 1 intento(s)
+16:53:36.607  +00657ms  #r993  [enCurso]  trabajador 10, intento 1
+16:53:36.607  +00657ms  #r1041  inicio GET /perfume/61856?retraso=300 (intento 1)
+16:53:36.871  +00920ms  #r1026  fin red 200 (605 ms, 0 KB)
+16:53:36.871  +00920ms  #r978  [terminada]  tras 1 intento(s)
+16:53:36.871  +00920ms  #r994  [enCurso]  trabajador 6, intento 1
+16:53:36.871  +00921ms  #r1042  inicio GET /perfume/1460?retraso=300 (intento 1)
+16:53:36.873  +00922ms  #r1029  fin red 200 (605 ms, 0 KB)
+16:53:36.873  +00922ms  #r981  [terminada]  tras 1 intento(s)
+16:53:36.873  +00922ms  #r995  [enCurso]  trabajador 5, intento 1
+16:53:36.873  +00922ms  #r1043  inicio GET /perfume/276?retraso=300 (intento 1)
+16:53:36.873  +00923ms  #r1027  fin red 200 (607 ms, 0 KB)
+16:53:36.873  +00923ms  #r979  [terminada]  tras 1 intento(s)
+16:53:36.873  +00923ms  #r996  [enCurso]  trabajador 1, intento 1
+16:53:36.873  +00923ms  #r1044  inicio GET /perfume/75805?retraso=300 (intento 1)
+16:53:36.873  +00923ms  #r1030  fin red 200 (605 ms, 0 KB)
+16:53:36.873  +00923ms  #r982  [terminada]  tras 1 intento(s)
+16:53:36.873  +00923ms  #r997  [enCurso]  trabajador 8, intento 1
+16:53:36.873  +00923ms  #r1045  inicio GET /perfume/9099?retraso=300 (intento 1)
+16:53:36.875  +00925ms  #r1028  fin red 200 (608 ms, 0 KB)
+16:53:36.875  +00925ms  #r980  [terminada]  tras 1 intento(s)
+16:53:36.875  +00925ms  #r998  [enCurso]  trabajador 4, intento 1
+16:53:36.875  +00925ms  #r1046  inicio GET /perfume/2318?retraso=300 (intento 1)
+16:53:36.904  +00954ms  #r1031  fin red 200 (601 ms, 0 KB)
+16:53:36.904  +00954ms  #r983  [terminada]  tras 1 intento(s)
+16:53:36.904  +00954ms  #r999  [enCurso]  trabajador 3, intento 1
+16:53:36.904  +00954ms  #r1047  inicio GET /perfume/209?retraso=300 (intento 1)
+16:53:36.907  +00957ms  #r1032  fin red 200 (603 ms, 1 KB)
+16:53:36.907  +00957ms  #r984  [terminada]  tras 1 intento(s)
+16:53:36.907  +00957ms  #r1000  [enCurso]  trabajador 2, intento 1
+16:53:36.907  +00957ms  #r1048  inicio GET /perfume/8069?retraso=300 (intento 1)
+16:53:36.907  +00957ms  #r1033  fin red 200 (603 ms, 0 KB)
+16:53:36.907  +00957ms  #r985  [terminada]  tras 1 intento(s)
+16:53:36.907  +00957ms  #r1001  [enCurso]  trabajador 7, intento 1
+16:53:36.907  +00957ms  #r1049  inicio GET /perfume/18453?retraso=300 (intento 1)
+16:53:37.176  +01226ms  #r1034  fin red 200 (607 ms, 0 KB)
+16:53:37.176  +01226ms  #r986  [terminada]  tras 1 intento(s)
+16:53:37.176  +01226ms  #r1002  [enCurso]  trabajador 9, intento 1
+16:53:37.177  +01226ms  #r1050  inicio GET /perfume/81642?retraso=300 (intento 1)
+16:53:37.177  +01226ms  #r1035  fin red 200 (607 ms, 0 KB)
+16:53:37.177  +01226ms  #r987  [terminada]  tras 1 intento(s)
+16:53:37.177  +01226ms  #r1003  [enCurso]  trabajador 13, intento 1
+16:53:37.177  +01226ms  #r1051  inicio GET /perfume/56077?retraso=300 (intento 1)
+16:53:37.177  +01227ms  #r1039  fin red 200 (594 ms, 0 KB)
+16:53:37.177  +01227ms  #r991  [terminada]  tras 1 intento(s)
+16:53:37.177  +01227ms  #r1004  [enCurso]  trabajador 12, intento 1
+16:53:37.177  +01227ms  #r1052  inicio GET /perfume/6086?retraso=300 (intento 1)
+16:53:37.178  +01227ms  #r1038  fin red 200 (604 ms, 0 KB)
+16:53:37.178  +01227ms  #r990  [terminada]  tras 1 intento(s)
+16:53:37.178  +01227ms  #r1005  [enCurso]  trabajador 11, intento 1
+16:53:37.178  +01227ms  #r1053  inicio GET /perfume/z4Eo8xoWcxCGBfE16YTt?retraso=300 (intento 1)
+16:53:37.179  +01228ms  #r1037  fin red 200 (607 ms, 0 KB)
+16:53:37.179  +01228ms  #r989  [terminada]  tras 1 intento(s)
+16:53:37.179  +01228ms  #r1006  [enCurso]  trabajador 15, intento 1
+16:53:37.179  +01228ms  #r1054  inicio GET /perfume/507?retraso=300 (intento 1)
+16:53:37.186  +01235ms  #r1036  fin red 200 (616 ms, 1 KB)
+16:53:37.186  +01235ms  #r988  [terminada]  tras 1 intento(s)
+16:53:37.186  +01235ms  #r1007  [enCurso]  trabajador 14, intento 1
+16:53:37.186  +01235ms  #r1055  inicio GET /perfume/62615?retraso=300 (intento 1)
+16:53:37.210  +01259ms  #r1041  fin red 200 (602 ms, 0 KB)
+16:53:37.210  +01259ms  #r993  [terminada]  tras 1 intento(s)
+16:53:37.210  +01259ms  #r1008  [enCurso]  trabajador 10, intento 1
+16:53:37.210  +01259ms  #r1056  inicio GET /perfume/53?retraso=300 (intento 1)
+16:53:37.210  +01259ms  #r1040  fin red 200 (603 ms, 1 KB)
+16:53:37.210  +01259ms  #r992  [terminada]  tras 1 intento(s)
+16:53:37.210  +01259ms  #r1009  [enCurso]  trabajador 16, intento 1
+16:53:37.210  +01259ms  #r1057  inicio GET /perfume/988?retraso=300 (intento 1)
+16:53:37.480  +01530ms  #r1044  fin red 200 (607 ms, 0 KB)
+16:53:37.480  +01530ms  #r996  [terminada]  tras 1 intento(s)
+16:53:37.480  +01530ms  #r1042  fin red 200 (609 ms, 0 KB)
+16:53:37.480  +01530ms  #r994  [terminada]  tras 1 intento(s)
+16:53:37.481  +01531ms  #r1043  fin red 200 (608 ms, 1 KB)
+16:53:37.481  +01531ms  #r995  [terminada]  tras 1 intento(s)
+16:53:37.484  +01533ms  #r1046  fin red 200 (608 ms, 0 KB)
+16:53:37.484  +01533ms  #r998  [terminada]  tras 1 intento(s)
+16:53:37.487  +01537ms  #r1045  fin red 200 (613 ms, 0 KB)
+16:53:37.487  +01537ms  #r997  [terminada]  tras 1 intento(s)
+16:53:37.508  +01557ms  #r1047  fin red 200 (602 ms, 0 KB)
+16:53:37.508  +01557ms  #r999  [terminada]  tras 1 intento(s)
+16:53:37.512  +01561ms  #r1049  fin red 200 (603 ms, 0 KB)
+16:53:37.512  +01561ms  #r1001  [terminada]  tras 1 intento(s)
+16:53:37.512  +01561ms  #r1048  fin red 200 (604 ms, 0 KB)
+16:53:37.512  +01561ms  #r1000  [terminada]  tras 1 intento(s)
+16:53:37.783  +01833ms  #r1052  fin red 200 (606 ms, 0 KB)
+16:53:37.783  +01833ms  #r1004  [terminada]  tras 1 intento(s)
+16:53:37.785  +01834ms  #r1051  fin red 200 (607 ms, 0 KB)
+16:53:37.785  +01834ms  #r1003  [terminada]  tras 1 intento(s)
+16:53:37.785  +01834ms  #r1054  fin red 200 (606 ms, 0 KB)
+16:53:37.785  +01834ms  #r1006  [terminada]  tras 1 intento(s)
+16:53:37.785  +01834ms  #r1055  fin red 200 (599 ms, 0 KB)
+16:53:37.785  +01834ms  #r1007  [terminada]  tras 1 intento(s)
+16:53:37.787  +01837ms  #r1053  fin red 200 (609 ms, 1 KB)
+16:53:37.787  +01837ms  #r1005  [terminada]  tras 1 intento(s)
+16:53:37.789  +01838ms  #r1050  fin red 200 (612 ms, 0 KB)
+16:53:37.789  +01838ms  #r1002  [terminada]  tras 1 intento(s)
+16:53:37.813  +01862ms  #r1057  fin red 200 (602 ms, 0 KB)
+16:53:37.813  +01862ms  #r1009  [terminada]  tras 1 intento(s)
+16:53:37.813  +01862ms  #r1056  fin red 200 (603 ms, 0 KB)
+16:53:37.813  +01862ms  #r1008  [terminada]  tras 1 intento(s)

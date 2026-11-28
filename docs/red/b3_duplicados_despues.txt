@@ -1,0 +1,414 @@
+# Peticiones duplicadas (conProteccion)
+
+Modo: conProteccion
+100 ejecuciones (ficha + armario a la vez), retraso=100 ms, 100 perfumes distintos, 11682 ms en total
+
+Servidor (/contador): 100 llamadas a perfumes, duplicadas = suma(n-1) = 0
+Móvil: 100 peticiones HTTP enviadas para 100 perfumes -> duplicadas = 0
+Peticiones reutilizadas en curso: 100
+Peticiones en curso al acabar: 0
+
+## Traza
+
+16:54:01.100  +00000ms  #485  [nueva]  ficha lanza petición HTTP
+16:54:01.100  +00000ms  #r1486  inicio GET /perfume/485?retraso=100 (intento 1)
+16:54:01.100  +00000ms  #485  [compartida]  armario reutiliza la petición en curso
+16:54:01.222  +00122ms  #r1486  fin red 200 (122 ms, 0 KB)
+16:54:01.222  +00122ms  #707  [nueva]  ficha lanza petición HTTP
+16:54:01.222  +00122ms  #r1487  inicio GET /perfume/707?retraso=100 (intento 1)
+16:54:01.223  +00122ms  #707  [compartida]  armario reutiliza la petición en curso
+16:54:01.336  +00236ms  #r1487  fin red 200 (113 ms, 0 KB)
+16:54:01.336  +00236ms  #704  [nueva]  ficha lanza petición HTTP
+16:54:01.336  +00236ms  #r1488  inicio GET /perfume/704?retraso=100 (intento 1)
+16:54:01.336  +00236ms  #704  [compartida]  armario reutiliza la petición en curso
+16:54:01.454  +00354ms  #r1488  fin red 200 (118 ms, 1 KB)
+16:54:01.455  +00354ms  #14982  [nueva]  ficha lanza petición HTTP
+16:54:01.455  +00354ms  #r1489  inicio GET /perfume/14982?retraso=100 (intento 1)
+16:54:01.455  +00355ms  #14982  [compartida]  armario reutiliza la petición en curso
+16:54:01.573  +00473ms  #r1489  fin red 200 (118 ms, 0 KB)
+16:54:01.573  +00473ms  #611  [nueva]  ficha lanza petición HTTP
+16:54:01.573  +00473ms  #r1490  inicio GET /perfume/611?retraso=100 (intento 1)
+16:54:01.573  +00474ms  #611  [compartida]  armario reutiliza la petición en curso
+16:54:01.689  +00589ms  #r1490  fin red 200 (115 ms, 0 KB)
+16:54:01.689  +00589ms  #25324  [nueva]  ficha lanza petición HTTP
+16:54:01.689  +00589ms  #r1491  inicio GET /perfume/25324?retraso=100 (intento 1)
+16:54:01.689  +00589ms  #25324  [compartida]  armario reutiliza la petición en curso
+16:54:01.803  +00703ms  #r1491  fin red 200 (114 ms, 0 KB)
+16:54:01.803  +00703ms  #1018  [nueva]  ficha lanza petición HTTP
+16:54:01.804  +00703ms  #r1492  inicio GET /perfume/1018?retraso=100 (intento 1)
+16:54:01.804  +00704ms  #1018  [compartida]  armario reutiliza la petición en curso
+16:54:01.919  +00818ms  #r1492  fin red 200 (115 ms, 1 KB)
+16:54:01.919  +00819ms  #mHFrJdURJN6FGwlCRc1u  [nueva]  ficha lanza petición HTTP
+16:54:01.919  +00819ms  #r1493  inicio GET /perfume/mHFrJdURJN6FGwlCRc1u?retraso=100 (intento 1)
+16:54:01.919  +00819ms  #mHFrJdURJN6FGwlCRc1u  [compartida]  armario reutiliza la petición en curso
+16:54:02.033  +00933ms  #r1493  fin red 200 (113 ms, 1 KB)
+16:54:02.033  +00933ms  #219  [nueva]  ficha lanza petición HTTP
+16:54:02.033  +00933ms  #r1494  inicio GET /perfume/219?retraso=100 (intento 1)
+16:54:02.033  +00933ms  #219  [compartida]  armario reutiliza la petición en curso
+16:54:02.149  +01049ms  #r1494  fin red 200 (116 ms, 0 KB)
+16:54:02.149  +01049ms  #210  [nueva]  ficha lanza petición HTTP
+16:54:02.149  +01049ms  #r1495  inicio GET /perfume/210?retraso=100 (intento 1)
+16:54:02.149  +01049ms  #210  [compartida]  armario reutiliza la petición en curso
+16:54:02.265  +01165ms  #r1495  fin red 200 (115 ms, 0 KB)
+16:54:02.265  +01165ms  #1825  [nueva]  ficha lanza petición HTTP
+16:54:02.265  +01165ms  #r1496  inicio GET /perfume/1825?retraso=100 (intento 1)
+16:54:02.265  +01165ms  #1825  [compartida]  armario reutiliza la petición en curso
+16:54:02.380  +01280ms  #r1496  fin red 200 (114 ms, 0 KB)
+16:54:02.380  +01280ms  #uul8lcG4TzPoq8CiF8IE  [nueva]  ficha lanza petición HTTP
+16:54:02.380  +01280ms  #r1497  inicio GET /perfume/uul8lcG4TzPoq8CiF8IE?retraso=100 (intento 1)
+16:54:02.380  +01280ms  #uul8lcG4TzPoq8CiF8IE  [compartida]  armario reutiliza la petición en curso
+16:54:02.494  +01394ms  #r1497  fin red 200 (114 ms, 0 KB)
+16:54:02.494  +01394ms  #33519  [nueva]  ficha lanza petición HTTP
+16:54:02.495  +01395ms  #r1498  inicio GET /perfume/33519?retraso=100 (intento 1)
+16:54:02.495  +01395ms  #33519  [compartida]  armario reutiliza la petición en curso
+16:54:02.611  +01511ms  #r1498  fin red 200 (116 ms, 0 KB)
+16:54:02.611  +01511ms  #17  [nueva]  ficha lanza petición HTTP
+16:54:02.611  +01511ms  #r1499  inicio GET /perfume/17?retraso=100 (intento 1)
+16:54:02.612  +01511ms  #17  [compartida]  armario reutiliza la petición en curso
+16:54:02.725  +01625ms  #r1499  fin red 200 (114 ms, 0 KB)
+16:54:02.725  +01625ms  #9828  [nueva]  ficha lanza petición HTTP
+16:54:02.726  +01625ms  #r1500  inicio GET /perfume/9828?retraso=100 (intento 1)
+16:54:02.726  +01625ms  #9828  [compartida]  armario reutiliza la petición en curso
+16:54:02.841  +01741ms  #r1500  fin red 200 (115 ms, 0 KB)
+16:54:02.841  +01741ms  #631  [nueva]  ficha lanza petición HTTP
+16:54:02.841  +01741ms  #r1501  inicio GET /perfume/631?retraso=100 (intento 1)
+16:54:02.841  +01741ms  #631  [compartida]  armario reutiliza la petición en curso
+16:54:02.957  +01857ms  #r1501  fin red 200 (115 ms, 0 KB)
+16:54:02.957  +01857ms  #13016  [nueva]  ficha lanza petición HTTP
+16:54:02.957  +01857ms  #r1502  inicio GET /perfume/13016?retraso=100 (intento 1)
+16:54:02.957  +01857ms  #13016  [compartida]  armario reutiliza la petición en curso
+16:54:03.071  +01971ms  #r1502  fin red 200 (113 ms, 0 KB)
+16:54:03.071  +01971ms  #632  [nueva]  ficha lanza petición HTTP
+16:54:03.071  +01971ms  #r1503  inicio GET /perfume/632?retraso=100 (intento 1)
+16:54:03.071  +01971ms  #632  [compartida]  armario reutiliza la petición en curso
+16:54:03.189  +02089ms  #r1503  fin red 200 (117 ms, 0 KB)
+16:54:03.189  +02089ms  #253  [nueva]  ficha lanza petición HTTP
+16:54:03.190  +02089ms  #r1504  inicio GET /perfume/253?retraso=100 (intento 1)
+16:54:03.190  +02089ms  #253  [compartida]  armario reutiliza la petición en curso
+16:54:03.307  +02207ms  #r1504  fin red 200 (117 ms, 0 KB)
+16:54:03.307  +02207ms  #1834  [nueva]  ficha lanza petición HTTP
+16:54:03.307  +02207ms  #r1505  inicio GET /perfume/1834?retraso=100 (intento 1)
+16:54:03.307  +02207ms  #1834  [compartida]  armario reutiliza la petición en curso
+16:54:03.426  +02326ms  #r1505  fin red 200 (119 ms, 0 KB)
+16:54:03.426  +02326ms  #5521  [nueva]  ficha lanza petición HTTP
+16:54:03.426  +02326ms  #r1506  inicio GET /perfume/5521?retraso=100 (intento 1)
+16:54:03.426  +02327ms  #5521  [compartida]  armario reutiliza la petición en curso
+16:54:03.544  +02443ms  #r1506  fin red 200 (117 ms, 0 KB)
+16:54:03.544  +02443ms  #430  [nueva]  ficha lanza petición HTTP
+16:54:03.544  +02444ms  #r1507  inicio GET /perfume/430?retraso=100 (intento 1)
+16:54:03.544  +02444ms  #430  [compartida]  armario reutiliza la petición en curso
+16:54:03.659  +02559ms  #r1507  fin red 200 (115 ms, 0 KB)
+16:54:03.659  +02559ms  #410  [nueva]  ficha lanza petición HTTP
+16:54:03.659  +02559ms  #r1508  inicio GET /perfume/410?retraso=100 (intento 1)
+16:54:03.659  +02559ms  #410  [compartida]  armario reutiliza la petición en curso
+16:54:03.776  +02676ms  #r1508  fin red 200 (116 ms, 1 KB)
+16:54:03.776  +02676ms  #34696  [nueva]  ficha lanza petición HTTP
+16:54:03.776  +02676ms  #r1509  inicio GET /perfume/34696?retraso=100 (intento 1)
+16:54:03.776  +02676ms  #34696  [compartida]  armario reutiliza la petición en curso
+16:54:03.891  +02791ms  #r1509  fin red 200 (114 ms, 0 KB)
+16:54:03.891  +02791ms  #1733  [nueva]  ficha lanza petición HTTP
+16:54:03.891  +02791ms  #r1510  inicio GET /perfume/1733?retraso=100 (intento 1)
+16:54:03.891  +02791ms  #1733  [compartida]  armario reutiliza la petición en curso
+16:54:04.009  +02909ms  #r1510  fin red 200 (117 ms, 0 KB)
+16:54:04.009  +02909ms  #3747  [nueva]  ficha lanza petición HTTP
+16:54:04.009  +02909ms  #r1511  inicio GET /perfume/3747?retraso=100 (intento 1)
+16:54:04.009  +02909ms  #3747  [compartida]  armario reutiliza la petición en curso
+16:54:04.127  +03026ms  #r1511  fin red 200 (116 ms, 0 KB)
+16:54:04.127  +03026ms  #39681  [nueva]  ficha lanza petición HTTP
+16:54:04.127  +03026ms  #r1512  inicio GET /perfume/39681?retraso=100 (intento 1)
+16:54:04.127  +03026ms  #39681  [compartida]  armario reutiliza la petición en curso
+16:54:04.241  +03141ms  #r1512  fin red 200 (114 ms, 1 KB)
+16:54:04.242  +03141ms  #50757  [nueva]  ficha lanza petición HTTP
+16:54:04.242  +03141ms  #r1513  inicio GET /perfume/50757?retraso=100 (intento 1)
+16:54:04.242  +03141ms  #50757  [compartida]  armario reutiliza la petición en curso
+16:54:04.356  +03256ms  #r1513  fin red 200 (115 ms, 0 KB)
+16:54:04.356  +03256ms  #31623  [nueva]  ficha lanza petición HTTP
+16:54:04.356  +03256ms  #r1514  inicio GET /perfume/31623?retraso=100 (intento 1)
+16:54:04.356  +03256ms  #31623  [compartida]  armario reutiliza la petición en curso
+16:54:04.472  +03372ms  #r1514  fin red 200 (115 ms, 0 KB)
+16:54:04.472  +03372ms  #40031  [nueva]  ficha lanza petición HTTP
+16:54:04.472  +03372ms  #r1515  inicio GET /perfume/40031?retraso=100 (intento 1)
+16:54:04.472  +03372ms  #40031  [compartida]  armario reutiliza la petición en curso
+16:54:04.588  +03488ms  #r1515  fin red 200 (116 ms, 0 KB)
+16:54:04.588  +03488ms  #228  [nueva]  ficha lanza petición HTTP
+16:54:04.588  +03488ms  #r1516  inicio GET /perfume/228?retraso=100 (intento 1)
+16:54:04.588  +03488ms  #228  [compartida]  armario reutiliza la petición en curso
+16:54:04.707  +03607ms  #r1516  fin red 200 (118 ms, 1 KB)
+16:54:04.707  +03607ms  #61856  [nueva]  ficha lanza petición HTTP
+16:54:04.707  +03607ms  #r1517  inicio GET /perfume/61856?retraso=100 (intento 1)
+16:54:04.707  +03607ms  #61856  [compartida]  armario reutiliza la petición en curso
+16:54:04.820  +03721ms  #r1517  fin red 200 (113 ms, 0 KB)
+16:54:04.820  +03721ms  #1460  [nueva]  ficha lanza petición HTTP
+16:54:04.820  +03721ms  #r1518  inicio GET /perfume/1460?retraso=100 (intento 1)
+16:54:04.821  +03721ms  #1460  [compartida]  armario reutiliza la petición en curso
+16:54:04.937  +03837ms  #r1518  fin red 200 (116 ms, 0 KB)
+16:54:04.937  +03837ms  #276  [nueva]  ficha lanza petición HTTP
+16:54:04.937  +03837ms  #r1519  inicio GET /perfume/276?retraso=100 (intento 1)
+16:54:04.937  +03837ms  #276  [compartida]  armario reutiliza la petición en curso
+16:54:05.054  +03954ms  #r1519  fin red 200 (116 ms, 1 KB)
+16:54:05.054  +03954ms  #75805  [nueva]  ficha lanza petición HTTP
+16:54:05.054  +03954ms  #r1520  inicio GET /perfume/75805?retraso=100 (intento 1)
+16:54:05.054  +03954ms  #75805  [compartida]  armario reutiliza la petición en curso
+16:54:05.169  +04068ms  #r1520  fin red 200 (114 ms, 0 KB)
+16:54:05.169  +04069ms  #9099  [nueva]  ficha lanza petición HTTP
+16:54:05.169  +04069ms  #r1521  inicio GET /perfume/9099?retraso=100 (intento 1)
+16:54:05.169  +04069ms  #9099  [compartida]  armario reutiliza la petición en curso
+16:54:05.284  +04184ms  #r1521  fin red 200 (115 ms, 0 KB)
+16:54:05.284  +04184ms  #2318  [nueva]  ficha lanza petición HTTP
+16:54:05.284  +04184ms  #r1522  inicio GET /perfume/2318?retraso=100 (intento 1)
+16:54:05.284  +04184ms  #2318  [compartida]  armario reutiliza la petición en curso
+16:54:05.401  +04301ms  #r1522  fin red 200 (116 ms, 0 KB)
+16:54:05.401  +04301ms  #209  [nueva]  ficha lanza petición HTTP
+16:54:05.401  +04301ms  #r1523  inicio GET /perfume/209?retraso=100 (intento 1)
+16:54:05.402  +04301ms  #209  [compartida]  armario reutiliza la petición en curso
+16:54:05.515  +04414ms  #r1523  fin red 200 (113 ms, 0 KB)
+16:54:05.515  +04414ms  #8069  [nueva]  ficha lanza petición HTTP
+16:54:05.515  +04414ms  #r1524  inicio GET /perfume/8069?retraso=100 (intento 1)
+16:54:05.515  +04415ms  #8069  [compartida]  armario reutiliza la petición en curso
+16:54:05.632  +04532ms  #r1524  fin red 200 (117 ms, 0 KB)
+16:54:05.632  +04532ms  #18453  [nueva]  ficha lanza petición HTTP
+16:54:05.632  +04532ms  #r1525  inicio GET /perfume/18453?retraso=100 (intento 1)
+16:54:05.632  +04532ms  #18453  [compartida]  armario reutiliza la petición en curso
+16:54:05.753  +04652ms  #r1525  fin red 200 (120 ms, 0 KB)
+16:54:05.753  +04652ms  #81642  [nueva]  ficha lanza petición HTTP
+16:54:05.753  +04652ms  #r1526  inicio GET /perfume/81642?retraso=100 (intento 1)
+16:54:05.753  +04653ms  #81642  [compartida]  armario reutiliza la petición en curso
+16:54:05.870  +04769ms  #r1526  fin red 200 (116 ms, 0 KB)
+16:54:05.870  +04769ms  #56077  [nueva]  ficha lanza petición HTTP
+16:54:05.870  +04769ms  #r1527  inicio GET /perfume/56077?retraso=100 (intento 1)
+16:54:05.870  +04769ms  #56077  [compartida]  armario reutiliza la petición en curso
+16:54:05.985  +04884ms  #r1527  fin red 200 (114 ms, 0 KB)
+16:54:05.985  +04884ms  #6086  [nueva]  ficha lanza petición HTTP
+16:54:05.985  +04884ms  #r1528  inicio GET /perfume/6086?retraso=100 (intento 1)
+16:54:05.985  +04884ms  #6086  [compartida]  armario reutiliza la petición en curso
+16:54:06.101  +05001ms  #r1528  fin red 200 (116 ms, 0 KB)
+16:54:06.101  +05001ms  #z4Eo8xoWcxCGBfE16YTt  [nueva]  ficha lanza petición HTTP
+16:54:06.101  +05001ms  #r1529  inicio GET /perfume/z4Eo8xoWcxCGBfE16YTt?retraso=100 (intento 1)
+16:54:06.101  +05001ms  #z4Eo8xoWcxCGBfE16YTt  [compartida]  armario reutiliza la petición en curso
+16:54:06.217  +05116ms  #r1529  fin red 200 (115 ms, 1 KB)
+16:54:06.217  +05116ms  #507  [nueva]  ficha lanza petición HTTP
+16:54:06.217  +05116ms  #r1530  inicio GET /perfume/507?retraso=100 (intento 1)
+16:54:06.217  +05116ms  #507  [compartida]  armario reutiliza la petición en curso
+16:54:06.333  +05232ms  #r1530  fin red 200 (116 ms, 0 KB)
+16:54:06.333  +05232ms  #62615  [nueva]  ficha lanza petición HTTP
+16:54:06.333  +05233ms  #r1531  inicio GET /perfume/62615?retraso=100 (intento 1)
+16:54:06.333  +05233ms  #62615  [compartida]  armario reutiliza la petición en curso
+16:54:06.449  +05349ms  #r1531  fin red 200 (116 ms, 0 KB)
+16:54:06.449  +05350ms  #53  [nueva]  ficha lanza petición HTTP
+16:54:06.449  +05350ms  #r1532  inicio GET /perfume/53?retraso=100 (intento 1)
+16:54:06.449  +05350ms  #53  [compartida]  armario reutiliza la petición en curso
+16:54:06.570  +05469ms  #r1532  fin red 200 (119 ms, 0 KB)
+16:54:06.570  +05470ms  #988  [nueva]  ficha lanza petición HTTP
+16:54:06.570  +05470ms  #r1533  inicio GET /perfume/988?retraso=100 (intento 1)
+16:54:06.570  +05470ms  #988  [compartida]  armario reutiliza la petición en curso
+16:54:06.687  +05587ms  #r1533  fin red 200 (117 ms, 0 KB)
+16:54:06.687  +05587ms  #721  [nueva]  ficha lanza petición HTTP
+16:54:06.687  +05587ms  #r1534  inicio GET /perfume/721?retraso=100 (intento 1)
+16:54:06.687  +05587ms  #721  [compartida]  armario reutiliza la petición en curso
+16:54:06.808  +05708ms  #r1534  fin red 200 (120 ms, 1 KB)
+16:54:06.808  +05708ms  #214  [nueva]  ficha lanza petición HTTP
+16:54:06.808  +05708ms  #r1535  inicio GET /perfume/214?retraso=100 (intento 1)
+16:54:06.809  +05708ms  #214  [compartida]  armario reutiliza la petición en curso
+16:54:06.927  +05827ms  #r1535  fin red 200 (118 ms, 0 KB)
+16:54:06.927  +05827ms  #698  [nueva]  ficha lanza petición HTTP
+16:54:06.927  +05827ms  #r1536  inicio GET /perfume/698?retraso=100 (intento 1)
+16:54:06.927  +05827ms  #698  [compartida]  armario reutiliza la petición en curso
+16:54:07.056  +05956ms  #r1536  fin red 200 (128 ms, 0 KB)
+16:54:07.056  +05956ms  #20541  [nueva]  ficha lanza petición HTTP
+16:54:07.056  +05956ms  #r1537  inicio GET /perfume/20541?retraso=100 (intento 1)
+16:54:07.056  +05956ms  #20541  [compartida]  armario reutiliza la petición en curso
+16:54:07.172  +06072ms  #r1537  fin red 200 (116 ms, 0 KB)
+16:54:07.172  +06072ms  #52802  [nueva]  ficha lanza petición HTTP
+16:54:07.172  +06072ms  #r1538  inicio GET /perfume/52802?retraso=100 (intento 1)
+16:54:07.172  +06072ms  #52802  [compartida]  armario reutiliza la petición en curso
+16:54:07.294  +06193ms  #r1538  fin red 200 (121 ms, 0 KB)
+16:54:07.294  +06193ms  #498  [nueva]  ficha lanza petición HTTP
+16:54:07.294  +06193ms  #r1539  inicio GET /perfume/498?retraso=100 (intento 1)
+16:54:07.294  +06193ms  #498  [compartida]  armario reutiliza la petición en curso
+16:54:07.410  +06310ms  #r1539  fin red 200 (116 ms, 0 KB)
+16:54:07.410  +06310ms  #12426  [nueva]  ficha lanza petición HTTP
+16:54:07.410  +06310ms  #r1540  inicio GET /perfume/12426?retraso=100 (intento 1)
+16:54:07.410  +06310ms  #12426  [compartida]  armario reutiliza la petición en curso
+16:54:07.527  +06427ms  #r1540  fin red 200 (116 ms, 0 KB)
+16:54:07.527  +06427ms  #8442  [nueva]  ficha lanza petición HTTP
+16:54:07.527  +06427ms  #r1541  inicio GET /perfume/8442?retraso=100 (intento 1)
+16:54:07.527  +06427ms  #8442  [compartida]  armario reutiliza la petición en curso
+16:54:07.649  +06549ms  #r1541  fin red 200 (122 ms, 0 KB)
+16:54:07.649  +06549ms  #456  [nueva]  ficha lanza petición HTTP
+16:54:07.649  +06549ms  #r1542  inicio GET /perfume/456?retraso=100 (intento 1)
+16:54:07.649  +06549ms  #456  [compartida]  armario reutiliza la petición en curso
+16:54:07.768  +06668ms  #r1542  fin red 200 (118 ms, 0 KB)
+16:54:07.768  +06668ms  #913  [nueva]  ficha lanza petición HTTP
+16:54:07.768  +06668ms  #r1543  inicio GET /perfume/913?retraso=100 (intento 1)
+16:54:07.768  +06668ms  #913  [compartida]  armario reutiliza la petición en curso
+16:54:07.885  +06785ms  #r1543  fin red 200 (117 ms, 0 KB)
+16:54:07.885  +06785ms  #218  [nueva]  ficha lanza petición HTTP
+16:54:07.885  +06785ms  #r1544  inicio GET /perfume/218?retraso=100 (intento 1)
+16:54:07.885  +06786ms  #218  [compartida]  armario reutiliza la petición en curso
+16:54:08.001  +06900ms  #r1544  fin red 200 (114 ms, 1 KB)
+16:54:08.001  +06900ms  #600  [nueva]  ficha lanza petición HTTP
+16:54:08.001  +06900ms  #r1545  inicio GET /perfume/600?retraso=100 (intento 1)
+16:54:08.001  +06901ms  #600  [compartida]  armario reutiliza la petición en curso
+16:54:08.115  +07015ms  #r1545  fin red 200 (114 ms, 0 KB)
+16:54:08.115  +07015ms  #29727  [nueva]  ficha lanza petición HTTP
+16:54:08.115  +07015ms  #r1546  inicio GET /perfume/29727?retraso=100 (intento 1)
+16:54:08.115  +07015ms  #29727  [compartida]  armario reutiliza la petición en curso
+16:54:08.230  +07130ms  #r1546  fin red 200 (115 ms, 0 KB)
+16:54:08.230  +07130ms  #50384  [nueva]  ficha lanza petición HTTP
+16:54:08.230  +07130ms  #r1547  inicio GET /perfume/50384?retraso=100 (intento 1)
+16:54:08.230  +07130ms  #50384  [compartida]  armario reutiliza la petición en curso
+16:54:08.345  +07245ms  #r1547  fin red 200 (114 ms, 0 KB)
+16:54:08.345  +07245ms  #30947  [nueva]  ficha lanza petición HTTP
+16:54:08.345  +07245ms  #r1548  inicio GET /perfume/30947?retraso=100 (intento 1)
+16:54:08.345  +07245ms  #30947  [compartida]  armario reutiliza la petición en curso
+16:54:08.460  +07361ms  #r1548  fin red 200 (115 ms, 0 KB)
+16:54:08.460  +07361ms  #68415  [nueva]  ficha lanza petición HTTP
+16:54:08.461  +07361ms  #r1549  inicio GET /perfume/68415?retraso=100 (intento 1)
+16:54:08.461  +07361ms  #68415  [compartida]  armario reutiliza la petición en curso
+16:54:08.576  +07476ms  #r1549  fin red 200 (114 ms, 0 KB)
+16:54:08.576  +07476ms  #43297  [nueva]  ficha lanza petición HTTP
+16:54:08.576  +07476ms  #r1550  inicio GET /perfume/43297?retraso=100 (intento 1)
+16:54:08.576  +07476ms  #43297  [compartida]  armario reutiliza la petición en curso
+16:54:08.691  +07591ms  #r1550  fin red 200 (115 ms, 0 KB)
+16:54:08.691  +07591ms  #72  [nueva]  ficha lanza petición HTTP
+16:54:08.691  +07591ms  #r1551  inicio GET /perfume/72?retraso=100 (intento 1)
+16:54:08.691  +07591ms  #72  [compartida]  armario reutiliza la petición en curso
+16:54:08.807  +07706ms  #r1551  fin red 200 (115 ms, 0 KB)
+16:54:08.807  +07706ms  #1826  [nueva]  ficha lanza petición HTTP
+16:54:08.807  +07706ms  #r1552  inicio GET /perfume/1826?retraso=100 (intento 1)
+16:54:08.807  +07706ms  #1826  [compartida]  armario reutiliza la petición en curso
+16:54:08.921  +07821ms  #r1552  fin red 200 (114 ms, 0 KB)
+16:54:08.921  +07821ms  #30529  [nueva]  ficha lanza petición HTTP
+16:54:08.922  +07821ms  #r1553  inicio GET /perfume/30529?retraso=100 (intento 1)
+16:54:08.922  +07821ms  #30529  [compartida]  armario reutiliza la petición en curso
+16:54:09.038  +07938ms  #r1553  fin red 200 (117 ms, 0 KB)
+16:54:09.038  +07938ms  #6458  [nueva]  ficha lanza petición HTTP
+16:54:09.038  +07938ms  #r1554  inicio GET /perfume/6458?retraso=100 (intento 1)
+16:54:09.039  +07939ms  #6458  [compartida]  armario reutiliza la petición en curso
+16:54:09.155  +08055ms  #r1554  fin red 200 (116 ms, 0 KB)
+16:54:09.155  +08055ms  #644  [nueva]  ficha lanza petición HTTP
+16:54:09.155  +08055ms  #r1555  inicio GET /perfume/644?retraso=100 (intento 1)
+16:54:09.155  +08055ms  #644  [compartida]  armario reutiliza la petición en curso
+16:54:09.273  +08173ms  #r1555  fin red 200 (118 ms, 0 KB)
+16:54:09.273  +08173ms  #215  [nueva]  ficha lanza petición HTTP
+16:54:09.273  +08173ms  #r1556  inicio GET /perfume/215?retraso=100 (intento 1)
+16:54:09.274  +08174ms  #215  [compartida]  armario reutiliza la petición en curso
+16:54:09.387  +08288ms  #r1556  fin red 200 (114 ms, 0 KB)
+16:54:09.387  +08288ms  #nkzhrE2OXd6O0j5BaMPH  [nueva]  ficha lanza petición HTTP
+16:54:09.388  +08288ms  #r1557  inicio GET /perfume/nkzhrE2OXd6O0j5BaMPH?retraso=100 (intento 1)
+16:54:09.388  +08288ms  #nkzhrE2OXd6O0j5BaMPH  [compartida]  armario reutiliza la petición en curso
+16:54:09.503  +08402ms  #r1557  fin red 200 (114 ms, 1 KB)
+16:54:09.503  +08402ms  #1483  [nueva]  ficha lanza petición HTTP
+16:54:09.503  +08402ms  #r1558  inicio GET /perfume/1483?retraso=100 (intento 1)
+16:54:09.503  +08402ms  #1483  [compartida]  armario reutiliza la petición en curso
+16:54:09.624  +08524ms  #r1558  fin red 200 (121 ms, 0 KB)
+16:54:09.624  +08524ms  #170  [nueva]  ficha lanza petición HTTP
+16:54:09.624  +08524ms  #r1559  inicio GET /perfume/170?retraso=100 (intento 1)
+16:54:09.624  +08524ms  #170  [compartida]  armario reutiliza la petición en curso
+16:54:09.740  +08640ms  #r1559  fin red 200 (115 ms, 0 KB)
+16:54:09.740  +08640ms  #51411  [nueva]  ficha lanza petición HTTP
+16:54:09.740  +08640ms  #r1560  inicio GET /perfume/51411?retraso=100 (intento 1)
+16:54:09.740  +08640ms  #51411  [compartida]  armario reutiliza la petición en curso
+16:54:09.854  +08754ms  #r1560  fin red 200 (114 ms, 1 KB)
+16:54:09.854  +08754ms  #147  [nueva]  ficha lanza petición HTTP
+16:54:09.854  +08754ms  #r1561  inicio GET /perfume/147?retraso=100 (intento 1)
+16:54:09.854  +08754ms  #147  [compartida]  armario reutiliza la petición en curso
+16:54:09.969  +08869ms  #r1561  fin red 200 (114 ms, 0 KB)
+16:54:09.969  +08869ms  #975  [nueva]  ficha lanza petición HTTP
+16:54:09.969  +08869ms  #r1562  inicio GET /perfume/975?retraso=100 (intento 1)
+16:54:09.969  +08869ms  #975  [compartida]  armario reutiliza la petición en curso
+16:54:10.085  +08984ms  #r1562  fin red 200 (115 ms, 0 KB)
+16:54:10.085  +08984ms  #50239  [nueva]  ficha lanza petición HTTP
+16:54:10.085  +08984ms  #r1563  inicio GET /perfume/50239?retraso=100 (intento 1)
+16:54:10.085  +08985ms  #50239  [compartida]  armario reutiliza la petición en curso
+16:54:10.199  +09099ms  #r1563  fin red 200 (114 ms, 0 KB)
+16:54:10.199  +09099ms  #83  [nueva]  ficha lanza petición HTTP
+16:54:10.199  +09099ms  #r1564  inicio GET /perfume/83?retraso=100 (intento 1)
+16:54:10.199  +09100ms  #83  [compartida]  armario reutiliza la petición en curso
+16:54:10.313  +09213ms  #r1564  fin red 200 (113 ms, 0 KB)
+16:54:10.313  +09213ms  #413  [nueva]  ficha lanza petición HTTP
+16:54:10.313  +09213ms  #r1565  inicio GET /perfume/413?retraso=100 (intento 1)
+16:54:10.313  +09213ms  #413  [compartida]  armario reutiliza la petición en curso
+16:54:10.428  +09328ms  #r1565  fin red 200 (114 ms, 0 KB)
+16:54:10.428  +09328ms  #52002  [nueva]  ficha lanza petición HTTP
+16:54:10.428  +09328ms  #r1566  inicio GET /perfume/52002?retraso=100 (intento 1)
+16:54:10.428  +09328ms  #52002  [compartida]  armario reutiliza la petición en curso
+16:54:10.542  +09442ms  #r1566  fin red 200 (114 ms, 0 KB)
+16:54:10.542  +09442ms  #52180  [nueva]  ficha lanza petición HTTP
+16:54:10.542  +09442ms  #r1567  inicio GET /perfume/52180?retraso=100 (intento 1)
+16:54:10.542  +09442ms  #52180  [compartida]  armario reutiliza la petición en curso
+16:54:10.688  +09587ms  #r1567  fin red 200 (145 ms, 0 KB)
+16:54:10.688  +09587ms  #184  [nueva]  ficha lanza petición HTTP
+16:54:10.688  +09587ms  #r1568  inicio GET /perfume/184?retraso=100 (intento 1)
+16:54:10.688  +09588ms  #184  [compartida]  armario reutiliza la petición en curso
+16:54:10.809  +09709ms  #r1568  fin red 200 (121 ms, 0 KB)
+16:54:10.809  +09709ms  #30499  [nueva]  ficha lanza petición HTTP
+16:54:10.809  +09709ms  #r1569  inicio GET /perfume/30499?retraso=100 (intento 1)
+16:54:10.809  +09709ms  #30499  [compartida]  armario reutiliza la petición en curso
+16:54:10.925  +09825ms  #r1569  fin red 200 (115 ms, 0 KB)
+16:54:10.925  +09825ms  #238  [nueva]  ficha lanza petición HTTP
+16:54:10.925  +09825ms  #r1570  inicio GET /perfume/238?retraso=100 (intento 1)
+16:54:10.925  +09825ms  #238  [compartida]  armario reutiliza la petición en curso
+16:54:11.039  +09939ms  #r1570  fin red 200 (113 ms, 0 KB)
+16:54:11.039  +09939ms  #18  [nueva]  ficha lanza petición HTTP
+16:54:11.039  +09939ms  #r1571  inicio GET /perfume/18?retraso=100 (intento 1)
+16:54:11.039  +09939ms  #18  [compartida]  armario reutiliza la petición en curso
+16:54:11.154  +10054ms  #r1571  fin red 200 (114 ms, 0 KB)
+16:54:11.154  +10054ms  #607  [nueva]  ficha lanza petición HTTP
+16:54:11.154  +10054ms  #r1572  inicio GET /perfume/607?retraso=100 (intento 1)
+16:54:11.154  +10054ms  #607  [compartida]  armario reutiliza la petición en curso
+16:54:11.270  +10169ms  #r1572  fin red 200 (115 ms, 0 KB)
+16:54:11.270  +10169ms  #9045  [nueva]  ficha lanza petición HTTP
+16:54:11.270  +10169ms  #r1573  inicio GET /perfume/9045?retraso=100 (intento 1)
+16:54:11.270  +10170ms  #9045  [compartida]  armario reutiliza la petición en curso
+16:54:11.385  +10285ms  #r1573  fin red 200 (115 ms, 0 KB)
+16:54:11.385  +10285ms  #39029  [nueva]  ficha lanza petición HTTP
+16:54:11.385  +10285ms  #r1574  inicio GET /perfume/39029?retraso=100 (intento 1)
+16:54:11.386  +10285ms  #39029  [compartida]  armario reutiliza la petición en curso
+16:54:11.500  +10400ms  #r1574  fin red 200 (115 ms, 0 KB)
+16:54:11.501  +10400ms  #31909  [nueva]  ficha lanza petición HTTP
+16:54:11.501  +10401ms  #r1575  inicio GET /perfume/31909?retraso=100 (intento 1)
+16:54:11.501  +10401ms  #31909  [compartida]  armario reutiliza la petición en curso
+16:54:11.615  +10515ms  #r1575  fin red 200 (114 ms, 0 KB)
+16:54:11.615  +10515ms  #2056  [nueva]  ficha lanza petición HTTP
+16:54:11.615  +10515ms  #r1576  inicio GET /perfume/2056?retraso=100 (intento 1)
+16:54:11.615  +10515ms  #2056  [compartida]  armario reutiliza la petición en curso
+16:54:11.732  +10631ms  #r1576  fin red 200 (115 ms, 0 KB)
+16:54:11.732  +10631ms  #31666  [nueva]  ficha lanza petición HTTP
+16:54:11.732  +10631ms  #r1577  inicio GET /perfume/31666?retraso=100 (intento 1)
+16:54:11.732  +10631ms  #31666  [compartida]  armario reutiliza la petición en curso
+16:54:11.858  +10758ms  #r1577  fin red 200 (126 ms, 0 KB)
+16:54:11.858  +10758ms  #51694  [nueva]  ficha lanza petición HTTP
+16:54:11.858  +10758ms  #r1578  inicio GET /perfume/51694?retraso=100 (intento 1)
+16:54:11.858  +10758ms  #51694  [compartida]  armario reutiliza la petición en curso
+16:54:11.976  +10876ms  #r1578  fin red 200 (117 ms, 0 KB)
+16:54:11.976  +10876ms  #70  [nueva]  ficha lanza petición HTTP
+16:54:11.976  +10876ms  #r1579  inicio GET /perfume/70?retraso=100 (intento 1)
+16:54:11.976  +10876ms  #70  [compartida]  armario reutiliza la petición en curso
+16:54:12.090  +10990ms  #r1579  fin red 200 (114 ms, 0 KB)
+16:54:12.090  +10990ms  #25529  [nueva]  ficha lanza petición HTTP
+16:54:12.090  +10990ms  #r1580  inicio GET /perfume/25529?retraso=100 (intento 1)
+16:54:12.090  +10990ms  #25529  [compartida]  armario reutiliza la petición en curso
+16:54:12.206  +11105ms  #r1580  fin red 200 (114 ms, 0 KB)
+16:54:12.206  +11105ms  #1361  [nueva]  ficha lanza petición HTTP
+16:54:12.206  +11105ms  #r1581  inicio GET /perfume/1361?retraso=100 (intento 1)
+16:54:12.206  +11105ms  #1361  [compartida]  armario reutiliza la petición en curso
+16:54:12.319  +11219ms  #r1581  fin red 200 (113 ms, 0 KB)
+16:54:12.319  +11219ms  #18471  [nueva]  ficha lanza petición HTTP
+16:54:12.319  +11219ms  #r1582  inicio GET /perfume/18471?retraso=100 (intento 1)
+16:54:12.319  +11219ms  #18471  [compartida]  armario reutiliza la petición en curso
+16:54:12.432  +11332ms  #r1582  fin red 200 (113 ms, 0 KB)
+16:54:12.432  +11332ms  #728  [nueva]  ficha lanza petición HTTP
+16:54:12.432  +11332ms  #r1583  inicio GET /perfume/728?retraso=100 (intento 1)
+16:54:12.432  +11332ms  #728  [compartida]  armario reutiliza la petición en curso
+16:54:12.548  +11448ms  #r1583  fin red 200 (115 ms, 0 KB)
+16:54:12.548  +11448ms  #13857  [nueva]  ficha lanza petición HTTP
+16:54:12.548  +11448ms  #r1584  inicio GET /perfume/13857?retraso=100 (intento 1)
+16:54:12.548  +11448ms  #13857  [compartida]  armario reutiliza la petición en curso
+16:54:12.667  +11567ms  #r1584  fin red 200 (118 ms, 0 KB)
+16:54:12.667  +11567ms  #242  [nueva]  ficha lanza petición HTTP
+16:54:12.667  +11567ms  #r1585  inicio GET /perfume/242?retraso=100 (intento 1)
+16:54:12.667  +11567ms  #242  [compartida]  armario reutiliza la petición en curso
+16:54:12.782  +11682ms  #r1585  fin red 200 (115 ms, 0 KB)
+16:54:12.783  +11682ms  #r1586  inicio GET /contador (intento 1)
+16:54:12.802  +11702ms  #r1586  fin red 200 (19 ms, 2 KB)
