@@ -1,3 +1,4 @@
+import '../../config/red_config.dart';
 import 'catalogo_http_client.dart';
 import 'priority_queue.dart';
 import 'retry_policy.dart';
@@ -38,8 +39,14 @@ enum DedupMode {
 class PerfumeRepository {
   /// La instancia que usa la app: la ficha y el armario tienen que compartir
   /// el mismo mapa. Si cada una tuviera su repositorio, cada una tendría su
-  /// mapa y no se verían.
-  static final PerfumeRepository instance = PerfumeRepository();
+  /// mapa y no se verían. Lleva una cola con prioridad de [appRequestSlots]
+  /// huecos y aging (ver lib/config/red_config.dart).
+  static final PerfumeRepository instance = PerfumeRepository(
+    queue: PriorityRequestQueue(
+      slots: appRequestSlots,
+      maxEsperaFondo: const Duration(milliseconds: appMaxEsperaFondoMs),
+    ),
+  )..retraso = appDemoRetrasoMs;
 
   /// El laboratorio crea los suyos con este constructor, para que sus
   /// experimentos (cambiar el modo o el retraso) no toquen la app.
