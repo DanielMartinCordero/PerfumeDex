@@ -193,7 +193,14 @@ class _DecodeTabState extends State<DecodeTab>
       );
       final int networkMs = netWatch.elapsedMilliseconds;
       final int kb = (utf8.encode(body).length / 1024).round();
-      if (!mounted) return null;
+      // Si el usuario salió del laboratorio mientras se descargaba, la
+      // respuesta llega igual (salir no corta la petición HTTP), pero ya no
+      // hay pantalla que la use: NO lanzamos el isolate. Si lo lanzáramos,
+      // quedaría un isolate huérfano que nadie podría cancelar.
+      if (!mounted) {
+        _trace.log(id, 'respuesta descartada: pantalla cerrada, no se lanza el isolate');
+        return null;
+      }
 
       // 2. DECODIFICACIÓN. Aquí está la diferencia entre los tres botones.
       _trace.log(id, 'decodificando (${mode.label})');
