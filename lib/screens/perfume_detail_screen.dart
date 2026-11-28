@@ -1,7 +1,7 @@
 
 import 'package:flutter/material.dart';
 import '../models/perfume.dart';
-import '../services/perfumes_service.dart';
+import '../services/perfume_loader.dart';
 import '../services/vault_service.dart';
 import '../widgets/nearby_stores/nearby_stores_section.dart';
 
@@ -32,10 +32,13 @@ class _PerfumeDetailScreenState extends State<PerfumeDetailScreen> {
     if (widget.initialPerfume != null) {
       _perfumeFuture = Future.value(widget.initialPerfume);
     }
-    // Si el objeto es nulo (porque el usuario recargó la web con F5),
-    // vamos a Firebase a descargarlo usando el ID de la URL.
+    // Si el objeto es nulo (venimos de una tarjeta del catálogo o el usuario
+    // recargó la web con F5), lo pedimos por su ID al repositorio compartido,
+    // con prioridad de usuario: pasa delante de lo que esté cargando el
+    // armario y, si el armario ya estaba pidiendo este mismo perfume, se
+    // reutiliza esa petición en vez de lanzar otra.
     else {
-      _perfumeFuture = PerfumesService().getPerfumeById(widget.perfumeId);
+      _perfumeFuture = PerfumeLoader.forDetail(widget.perfumeId);
     }
   }
 
