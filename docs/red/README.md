@@ -70,11 +70,56 @@ Cuando ya no haga falta: `firebase functions:delete catalogoHttp`.
   `onExit`, `onError`) y un contador `openPorts`. Al terminar, cancelar o
   fallar se cierran los tres; la traza termina con `puertos abiertos: 0`.
 
-Resultados: los da el móvil (pestaña Isolates → Ejecutar todo → Copiar
-traza), en modo profile. _Pendiente de medir en el dispositivo y pegar aquí._
+### Resultados (28-nov-2026, móvil Android, `flutter run --profile`)
+
+Pestaña Isolates → Ejecutar todo. 993 perfumes por copia.
+
+| Modo | Copias | KB | Red (ms) | Decodificación (ms) | Fotogramas lentos | Peor fotograma (ms) | Hueco máx. animación (ms) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Hilo principal     |  1 |  278 | 312 |   65 | 2 |  76,4 |  65 |
+| Isolate.run        |  1 |  278 | 113 |  146 | 2 |  56,6 |  14 |
+| Isolate cancelable |  1 |  278 |  87 |  117 | 3 |  41,3 |  25 |
+| Hilo principal     |  5 | 1397 | 214 |  194 | 1 | 208,0 | 196 |
+| Isolate.run        |  5 | 1397 | 206 |  324 | 0 |  14,2 |  16 |
+| Isolate cancelable |  5 | 1397 | 229 |  347 | 2 |  38,7 |  42 |
+| Hilo principal     | 10 | 2797 | 477 |  396 | 1 | 418,9 | 396 |
+| Isolate.run        | 10 | 2797 | 463 |  626 | 1 |  18,7 |  18 |
+| Isolate cancelable | 10 | 2797 | 310 |  619 | 3 |  40,5 |  33 |
+| Hilo principal     | 20 | 5605 | 765 |  766 | 1 | 809,5 | 767 |
+| Isolate.run        | 20 | 5605 | 776 | 1226 | 1 |  45,0 |  19 |
+| Isolate cancelable | 20 | 5605 | 668 | 1203 | 2 |  59,0 | 23 |
+
+**Lectura.**
+
+- **Hilo principal: la interfaz se congela todo lo que dura el cálculo.** El
+  "hueco" de la animación coincide con la decodificación (65 → 196 → 396 →
+  767 ms) y el peor fotograma también (76 → 208 → 419 → 810 ms). Crece en
+  línea recta con el tamaño (~0,14 ms por KB). Sale "1 fotograma lento"
+  porque es UN fotograma gigante: durante esos 800 ms no se pinta nada. Por
+  eso el número de fotogramas lentos, solo, engaña, y hay que mirar el peor
+  fotograma o el hueco.
+- **Isolate: la animación no se entera.** El hueco máximo se queda en 14-25 ms
+  (uno o dos fotogramas normales, de 16,7 ms) sea cual sea el tamaño, incluso
+  con 5,6 MB. Los pocos fotogramas lentos (40-60 ms) son de cuando llega el
+  resultado y se pinta la tarjeta nueva, no del cálculo.
+- **Pero el isolate tarda más en total: ~1,6 veces** (766 → 1226 ms con 20
+  copias). Es el coste de copiar: el texto viaja al isolate y los 19 860
+  objetos vuelven copiados al hilo principal. Mover el trabajo a otro hilo no
+  lo hace más rápido; hace que la interfaz no lo pague.
+- **Con respuestas pequeñas no compensa tanto**: con 1 copia, el hilo
+  principal tarda 65 ms (unos 4 fotogramas perdidos, un tirón pequeño) y el
+  isolate 146 ms. Regla práctica: si el cálculo pasa de un fotograma
+  (16 ms) mientras hay animación o el usuario toca la pantalla, al isolate.
+- **La red, mientras tanto, no congela nunca**: los 765 ms de descarga con 20
+  copias son `await`, y la animación siguió fluida durante todos ellos.
+- **Keep-alive**: la primera petición (r001) tardó 304 ms y las dos siguientes
+  del mismo tamaño 113 y 86 ms. La primera tuvo que abrir la conexión (TCP y
+  TLS); las demás reutilizaron la del `http.Client` compartido.
+- **El isolate cancelable termina limpio**: en las 4 ejecuciones la traza
+  dice `resultado recibido → onExit recibido → puertos abiertos: 0`.
 
 Tamaño de la respuesta de `/catalogo` (993 perfumes en el índice): ~278 KB
-con 1 copia y ~5,5 MB con 20 copias (medido con curl).
+con 1 copia y ~5,5 MB con 20 copias.
 
 ## 2. Pool limitado a K y reintentos
 
