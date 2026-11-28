@@ -19,7 +19,8 @@ Todo va contra una Cloud Function aparte, `catalogoHttp`
 | `lib/services/red/killable_decoder.dart` | Isolate que se puede matar a mitad, sin dejar puertos abiertos |
 | `lib/services/red/request_pool.dart` | Pool de K trabajadores con estados y reintentos |
 | `lib/services/red/retry_policy.dart` | Espera creciente 200/400/800 ms y qué errores se reintentan |
-| `lib/services/red/perfume_repository.dart` | Repositorio compartido con y sin protección contra duplicados |
+| `lib/services/red/perfume_repository.dart` | Repositorio compartido con y sin protección contra duplicados; en la app, con cola con prioridad |
+| `lib/services/perfume_loader.dart` | Puente entre el repositorio y las pantallas reales (ficha y armario) |
 | `lib/services/red/priority_queue.dart` | Cola con prioridad usuario/fondo y aging |
 | `lib/services/red/experiments.dart` | Los experimentos (los usan el script y la app) |
 | `tool/red/experimentos.dart` | Script de consola que guarda las trazas aquí |
@@ -55,6 +56,43 @@ Duplicados, Prioridad y Traza. En Isolates, **Ejecutar todo** recorre los
 (botón **Copiar traza**).
 
 Cuando ya no haga falta: `firebase functions:delete catalogoHttp`.
+
+## Dónde se usa en la app
+
+Además del laboratorio (que sirve para medir en condiciones controladas), las
+mismas clases trabajan en las pantallas de verdad:
+
+| Pantalla | Qué hace | Clase | Parte |
+|---|---|---|---|
+| Explorar (catálogo) | Descarga el índice por HTTP con `await` y lo decodifica en un isolate | `CatalogSearchService._download` (`lib/services/catalog_search_service.dart:41`) | 1 |
+| Ficha del perfume | Pide el perfume con prioridad de **usuario** | `PerfumeLoader.forDetail` (`lib/screens/perfume_detail_screen.dart:41`) | 3 y 4 |
+| Armario (cara de atrás de cada tarjeta) | Pide el perfume de cada frasco con prioridad de **fondo** | `PerfumeLoader.forVault` (`lib/widgets/vault_card/vault_card_back.dart:34`) | 2, 3 y 4 |
+
+Las dos últimas pasan por **el mismo** `PerfumeRepository.instance`
+(`lib/services/red/perfume_repository.dart:44`), que lleva:
+
+- **Protección contra duplicados** (parte 3): si la ficha y el armario piden
+  el mismo perfume a la vez, sale una sola petición. En la traza:
+  `ficha reutiliza la petición en curso #rNNN`.
+- **Una cola con prioridad compartida** (parte 4) de 4 huecos
+  (`appRequestSlots` en `lib/config/red_config.dart`): la ficha pasa delante
+  de las cargas del armario y el aging (1,5 s) evita que el armario se quede
+  parado. Si la ficha pide algo que el armario ya tenía en cola, esa petición
+  sube a prioridad de usuario (`promote`, línea 104).
+- **Los 4 huecos hacen de pool** (parte 2): nunca más de 4 peticiones a la
+  vez, y cada una se reintenta dentro de su hueco con `withRetry`
+  (200/400/800 ms ante 503, 429, timeout o sin red; línea 127). Se usa la cola
+  y no el `RequestPool` porque así hay un único sitio que decide cuántas
+  peticiones salen y en qué orden: con un pool aparte, el pool y la cola se
+  pisarían.
+
+El armario sigue leyendo de Firestore sus propios datos (los frascos del
+usuario); solo los datos del perfume pasan por el repositorio.
+
+**Verlo en el móvil:** las líneas `[RED]` salen en la consola de
+`flutter run` y en Perfil → Laboratorio de red → Traza. Para que las
+peticiones duren lo bastante como para coincidir, pon `appDemoRetrasoMs` a
+1500 en `lib/config/red_config.dart` (y vuelve a 0 al acabar).
 
 ## 1. Esperar no es calcular (isolates)
 
