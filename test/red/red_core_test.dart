@@ -16,6 +16,7 @@ import 'package:perfume_dex/services/red/retry_policy.dart';
 class FakeServer {
   final Duration delay;
   final Map<String, int> calls = {};
+  final List<String> order = []; // orden en que llegan las peticiones
   int inFlight = 0;
   int maxInFlight = 0;
 
@@ -24,12 +25,16 @@ class FakeServer {
   late final http.Client client = MockClient((request) async {
     final String id = request.url.pathSegments.last;
     calls[id] = (calls[id] ?? 0) + 1;
+    order.add(id);
     inFlight++;
     if (inFlight > maxInFlight) maxInFlight = inFlight;
     await Future<void>.delayed(delay);
     inFlight--;
 
-    final int fallos = int.tryParse(request.url.queryParameters['fallos'] ?? '') ?? 0;
+    // Los ids "falla2-..." fallan los dos primeros intentos, como fallos=2.
+    final int fallos = id.startsWith('falla2-')
+        ? 2
+        : int.tryParse(request.url.queryParameters['fallos'] ?? '') ?? 0;
     final int intento = int.parse(request.headers['X-Intento'] ?? '1');
     if (intento <= fallos) return http.Response('{"error":"Fallo provocado"}', 503);
     if (id == 'no-existe') return http.Response('{"error":"No existe"}', 404);
@@ -178,6 +183,60 @@ void main() {
       await repo.getPerfume('p', who: 'ficha');
       await repo.getPerfume('p', who: 'armario');
       expect(server.calls['p'], 2);
+    });
+  });
+
+  group('Repositorio de la app (cola + protección)', () {
+    // Igual que PerfumeRepository.instance, pero con el servidor falso.
+    ({PerfumeRepository repo, FakeServer server}) appRepo({int slots = 4}) {
+      final server = FakeServer();
+      final repo = PerfumeRepository(queue: PriorityRequestQueue(slots: slots))
+        ..client = CatalogoHttpClient(client: server.client)
+        ..retryPolicy = RetryPolicy(baseDelay: const Duration(milliseconds: 1));
+      return (repo: repo, server: server);
+    }
+
+    test('ficha y armario a la vez: una sola petición HTTP por la cola', () async {
+      final (:repo, :server) = appRepo();
+      final results = await Future.wait([
+        CatalogDetailLoader(repo).load('p1'),
+        VaultLoader(repo).load('p1'),
+      ]);
+      expect(server.calls['p1'], 1);
+      expect(results[0]['name'], results[1]['name']);
+      expect(repo.sharedHits, 1);
+      expect(repo.inFlight, 0);
+    });
+
+    test('nunca más de K peticiones a la vez (la cola hace de pool)', () async {
+      final (:repo, :server) = appRepo(slots: 2);
+      await Future.wait([for (int i = 0; i < 8; i++) VaultLoader(repo).load('p$i')]);
+      expect(server.maxInFlight, 2);
+    });
+
+    test('la ficha adelanta a las cargas de fondo del armario', () async {
+      final (:repo, :server) = appRepo(slots: 1);
+      final all = [for (int i = 1; i <= 4; i++) VaultLoader(repo).load('a$i')];
+      all.add(CatalogDetailLoader(repo).load('ficha'));
+      await Future.wait(all);
+      // a1 ya estaba en curso; la ficha va justo después.
+      expect(server.order, ['a1', 'ficha', 'a2', 'a3', 'a4']);
+    });
+
+    test('si la ficha pide algo que el armario tenía en cola, lo sube', () async {
+      final (:repo, :server) = appRepo(slots: 1);
+      final all = [for (int i = 1; i <= 3; i++) VaultLoader(repo).load('a$i')];
+      all.add(CatalogDetailLoader(repo).load('a3')); // ya pedido por el armario
+      await Future.wait(all);
+      expect(server.order, ['a1', 'a3', 'a2']);
+      expect(server.calls['a3'], 1); // reutilizada, no duplicada
+    });
+
+    test('reintenta dentro de la cola un fallo temporal', () async {
+      final (:repo, :server) = appRepo();
+      final data = await CatalogDetailLoader(repo).load('falla2-x');
+      expect(data['id'], 'falla2-x');
+      expect(server.calls['falla2-x'], 3);
     });
   });
 
