@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -128,12 +129,15 @@ class _DecodeTabState extends State<DecodeTab>
   @override
   void dispose() {
     // Si el usuario se va con el isolate trabajando, lo matamos: si no,
-    // seguiría gastando CPU y memoria para nada.
-    _killable?.cancel();
+    // seguiría gastando CPU y memoria para nada. dispose() no puede esperar
+    // (no es async), así que el recuento final de puertos se apunta cuando
+    // cancel() termina, es decir, después de que llegue onExit.
+    final Future<void> cancelled = _killable?.cancel() ?? Future<void>.value();
+    unawaited(cancelled.then((_) => _trace.log(
+        'lab', 'pantalla cerrada, puertos abiertos: ${KillableDecoder.openPorts}')));
     SchedulerBinding.instance.removeTimingsCallback(_onTimings);
     _spin.dispose();
     _bar.dispose();
-    _trace.log('lab', 'pantalla cerrada, puertos abiertos: ${KillableDecoder.openPorts}');
     super.dispose();
   }
 

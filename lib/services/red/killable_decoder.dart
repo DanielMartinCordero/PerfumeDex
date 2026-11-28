@@ -35,6 +35,13 @@ class KillableDecoder {
   ReceivePort? _errorPort;
   Completer<List<CatalogEntry>>? _completer;
 
+  // Se completa cuando llega onExit: la prueba de que el isolate ha muerto.
+  final Completer<void> _exited = Completer<void>();
+  bool _cancelRequested = false;
+
+  /// Cuánto esperamos el aviso de onExit tras matar el isolate.
+  static const Duration exitTimeout = Duration(seconds: 2);
+
   /// True mientras el isolate está trabajando.
   bool get isRunning => _completer != null && !_completer!.isCompleted;
 
@@ -44,6 +51,12 @@ class KillableDecoder {
     }
     final completer = Completer<List<CatalogEntry>>();
     _completer = completer;
+    // Si se cancela mientras Isolate.spawn todavía está creando el isolate,
+    // este Future falla antes de que decode() lo devuelva y nadie lo estaría
+    // escuchando aún (saldría como "error sin capturar"). ignore() pone un
+    // oyente que no hace nada; quien haga await de decode() recibe el error
+    // igualmente.
+    completer.future.ignore();
 
     _resultPort = _openPort();
     _exitPort = _openPort();
@@ -60,16 +73,20 @@ class KillableDecoder {
       final error = (message as List).first;
       _trace.log(id, 'isolate: error $error');
       if (!completer.isCompleted) completer.completeError(Exception(error));
-      _closePorts();
+      // Los puertos NO se cierran aquí: tras el error el isolate muere y llega
+      // onExit, que es quien los cierra (así sabemos que terminó de verdad).
     });
     _exitPort!.listen((_) {
       // onExit llega cuando el isolate ha terminado de verdad, sea porque ha
-      // acabado bien o porque lo hemos matado.
-      _trace.log(id, 'isolate: onExit recibido');
+      // acabado bien, porque ha fallado o porque lo hemos matado. Solo
+      // entonces cerramos los puertos: cerrarlos antes nos dejaría sin saber
+      // si el isolate sigue vivo.
+      _trace.log(id, 'isolate: onExit recibido (isolate terminado)');
       if (!completer.isCompleted) {
         completer.completeError(StateError('El isolate terminó sin resultado.'));
       }
       _closePorts();
+      if (!_exited.isCompleted) _exited.complete();
     });
 
     try {
@@ -86,25 +103,47 @@ class KillableDecoder {
     } catch (e) {
       _trace.log(id, 'isolate: no se pudo lanzar: $e');
       if (!completer.isCompleted) completer.completeError(e);
+      // Sin isolate no habrá onExit: cerramos ya.
       _closePorts();
+      if (!_exited.isCompleted) _exited.complete();
     }
 
     // Si se canceló mientras se lanzaba, matamos el isolate que acaba de nacer.
-    if (completer.isCompleted && _isolate != null && _resultPort == null) {
-      _isolate!.kill(priority: Isolate.immediate);
-    }
+    if (_cancelRequested && _isolate != null) _kill();
     return completer.future;
   }
 
-  /// Mata el isolate al momento (aunque esté a mitad de jsonDecode) y cierra
-  /// los puertos. El Future de decode() falla con [DecodeCancelled].
-  void cancel() {
-    if (!isRunning) return;
-    _isolate?.kill(priority: Isolate.immediate);
-    _isolate = null;
+  /// Mata el isolate al momento (aunque esté a mitad de jsonDecode).
+  ///
+  /// El Future de decode() falla enseguida con [DecodeCancelled], para que
+  /// quien esperaba no se quede colgado. Pero los puertos se cierran después,
+  /// cuando llega onExit: así la traza demuestra que el isolate terminó
+  /// (kill enviado -> onExit recibido -> puertos abiertos: 0). Si onExit no
+  /// llega en [exitTimeout], se apunta y se cierran igualmente.
+  ///
+  /// Devuelve un Future que acaba cuando todo está cerrado.
+  Future<void> cancel() async {
+    if (!isRunning || _cancelRequested) return;
+    _cancelRequested = true;
     _trace.log(id, 'isolate: cancelado');
     _completer!.completeError(DecodeCancelled());
-    _closePorts();
+
+    // Si aún se está lanzando, decode() lo matará en cuanto exista.
+    if (_isolate != null) _kill();
+
+    try {
+      await _exited.future.timeout(exitTimeout);
+    } on TimeoutException {
+      _trace.log(id, 'isolate: onExit no llegó en ${exitTimeout.inSeconds} s; '
+          'cerramos los puertos igualmente');
+      _closePorts();
+    }
+  }
+
+  void _kill() {
+    _isolate!.kill(priority: Isolate.immediate);
+    _isolate = null;
+    _trace.log(id, 'isolate: kill enviado');
   }
 
   ReceivePort _openPort() {
