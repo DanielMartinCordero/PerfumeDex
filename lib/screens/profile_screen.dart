@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart' show GeoPoint;
+import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -279,6 +280,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         icon: const Icon(Icons.map_outlined, size: 18),
                         label: const Text('Ver última ubicación'),
                       ),
+                    ),
+                  ],
+
+                  // Herramienta de desarrollo: sale en debug y en profile,
+                  // pero no en release (la versión publicada). Hace falta en
+                  // profile porque en debug el código va sin compilar del
+                  // todo (JIT) y los tiempos de jsonDecode salen inflados;
+                  // para medir de verdad: flutter run --profile.
+                  if (!kReleaseMode) ...[
+                    const SizedBox(height: 16),
+                    OutlinedButton.icon(
+                      onPressed: () => context.push(AppRoutes.networkLab),
+                      icon: const Icon(Icons.science_outlined),
+                      label: const Text('Laboratorio de red'),
                     ),
                   ],
 

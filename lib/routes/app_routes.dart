@@ -10,6 +10,7 @@ import '../screens/register_screen.dart';
 import '../screens/home_shell.dart';
 import '../screens/vault_screen.dart';
 import '../screens/perfume_detail_screen.dart';
+import '../screens/network_lab_screen.dart';
 import '../models/perfume.dart';
 
 class AppRoutes {
@@ -20,6 +21,8 @@ class AppRoutes {
   static const String explore = '/explore';
   static const String vault = '/vault';
   static const String profile = '/profile';
+  // Laboratorio de red: solo se enlaza desde el perfil en debug y profile.
+  static const String networkLab = '/profile/lab-red';
 
   static final GoRouter appRouter = GoRouter(
     initialLocation: splash,
@@ -104,6 +107,13 @@ class AppRoutes {
                 GoRoute(
                  path: profile,
                   builder: (context, state) => const ProfileScreen(),
+                  routes: [
+                    // Hija de /profile: el botón "atrás" vuelve al perfil.
+                    GoRoute(
+                      path: 'lab-red',
+                      builder: (context, state) => const NetworkLabScreen(),
+                    ),
+                  ],
                 )
               ]
             ),
