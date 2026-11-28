@@ -1,4 +1,6 @@
 import 'catalogo_http_client.dart';
+import 'priority_queue.dart';
+import 'retry_policy.dart';
 import 'trace_log.dart';
 
 /// Cómo se comporta el repositorio cuando dos pantallas piden lo mismo a la
@@ -27,6 +29,12 @@ enum DedupMode {
 /// la siguiente vez se vuelve a pedir. Si guardáramos los resultados, en el
 /// experimento el "después" saldría 0 duplicados por culpa de la caché y no
 /// de la protección.
+///
+/// Si tiene [queue], cada petición nueva entra en esa cola con prioridad: la
+/// ficha como usuario y el armario como fondo. La cola tiene K huecos, así
+/// que hace también de pool (nunca más de K peticiones a la vez). Dentro de
+/// cada hueco la petición se reintenta con [withRetry] si falla con un error
+/// temporal.
 class PerfumeRepository {
   /// La instancia que usa la app: la ficha y el armario tienen que compartir
   /// el mismo mapa. Si cada una tuviera su repositorio, cada una tendría su
@@ -35,7 +43,13 @@ class PerfumeRepository {
 
   /// El laboratorio crea los suyos con este constructor, para que sus
   /// experimentos (cambiar el modo o el retraso) no toquen la app.
-  PerfumeRepository();
+  PerfumeRepository({this.queue});
+
+  /// Cola con prioridad por la que pasan las peticiones nuevas (null = se
+  /// mandan directamente, como en el laboratorio).
+  PriorityRequestQueue? queue;
+
+  RetryPolicy retryPolicy = RetryPolicy();
 
   DedupMode mode = DedupMode.conProteccion;
 
@@ -46,16 +60,23 @@ class PerfumeRepository {
   CatalogoHttpClient client = CatalogoHttpClient();
   final TraceLog _trace = TraceLog.instance;
 
-  /// Peticiones en curso: id del perfume -> Future de su respuesta.
-  final Map<String, Future<Map<String, dynamic>>> _enCurso = {};
+  /// Peticiones en curso: id del perfume -> petición (su id y su Future).
+  /// Una petición que espera en la cola también cuenta como "en curso": ya
+  /// está pedida, solo falta que le toque.
+  final Map<String, _InFlight> _enCurso = {};
 
   /// Cuántas veces se reutilizó una petición en curso (en vez de lanzar otra).
   int sharedHits = 0;
 
   /// [who]: quién lo pide, solo para la traza ("ficha", "armario").
-  Future<Map<String, dynamic>> getPerfume(String perfumeId, {required String who}) {
+  /// [priority]: con qué prioridad entra en la [queue] (si hay cola).
+  Future<Map<String, dynamic>> getPerfume(
+    String perfumeId, {
+    required String who,
+    Priority priority = Priority.usuario,
+  }) {
     if (mode == DedupMode.sinProteccion) {
-      return _fetch(perfumeId, who);
+      return _fetch(perfumeId, who, priority, _trace.newId());
     }
 
     // ¿Por qué no hace falta un cerrojo (lock) aquí?
@@ -65,14 +86,20 @@ class PerfumeRepository {
     // así que es imposible que otra pantalla mire el mapa justo en medio.
     // En el servidor Python sí hay un Lock porque allí cada petición va en
     // un hilo de verdad, y dos hilos sí pueden tocar el diccionario a la vez.
-    final Future<Map<String, dynamic>>? pending = _enCurso[perfumeId]; // 1
+    final _InFlight? pending = _enCurso[perfumeId]; // 1
     if (pending != null) {
       sharedHits++;
-      _trace.log(perfumeId, '$who reutiliza la petición en curso', tag: 'compartida');
-      return pending;
+      _trace.log(pending.requestId,
+          '$who reutiliza la petición en curso #${pending.requestId} (perfume $perfumeId)',
+          tag: 'compartida');
+      // Si el usuario pide algo que el fondo ya tenía en la cola, lo subimos
+      // a su prioridad: si no, el usuario esperaría como si fuera de fondo.
+      if (priority == Priority.usuario) queue?.promote(pending.requestId);
+      return pending.future;
     }
-    final Future<Map<String, dynamic>> future = _fetch(perfumeId, who);
-    _enCurso[perfumeId] = future; // 3
+    final String requestId = _trace.newId();
+    final Future<Map<String, dynamic>> future = _fetch(perfumeId, who, priority, requestId);
+    _enCurso[perfumeId] = _InFlight(requestId, future); // 3
     // Al acabar (bien o mal) se quita del mapa: la próxima vez se pedirá de
     // nuevo. ignore() evita que, si falla, el error salga también por aquí
     // como "error sin capturar"; quien lo pidió lo recibe por su Future.
@@ -80,34 +107,69 @@ class PerfumeRepository {
     return future;
   }
 
-  Future<Map<String, dynamic>> _fetch(String perfumeId, String who) {
-    _trace.log(perfumeId, '$who lanza petición HTTP', tag: 'nueva');
-    return client.getPerfume(perfumeId, retraso: retraso);
+  Future<Map<String, dynamic>> _fetch(
+    String perfumeId,
+    String who,
+    Priority priority,
+    String requestId,
+  ) {
+    _trace.log(requestId, '$who pide el perfume $perfumeId', tag: 'nueva');
+
+    // La petición HTTP con sus reintentos. Todos los intentos llevan el mismo
+    // id: en la traza se ve que es la misma petición repetida.
+    Future<Map<String, dynamic>> send() => withRetry(
+          (attempt) => client.getPerfume(perfumeId,
+              retraso: retraso, intento: attempt, id: requestId),
+          policy: retryPolicy,
+          onRetry: (attempt, error, wait) => _trace.log(
+              requestId,
+              'intento $attempt falló (${_short(error)}); reintento en ${wait.inMilliseconds} ms',
+              tag: 'esperandoReintento'),
+        );
+
+    final PriorityRequestQueue? q = queue;
+    return q == null ? send() : q.add(priority, requestId, send);
   }
+
+  static String _short(Object e) =>
+      e is HttpStatusException ? 'HTTP ${e.statusCode}' : e.runtimeType.toString();
 
   /// Peticiones en curso ahora mismo (0 cuando todo ha terminado).
   int get inFlight => _enCurso.length;
 }
 
+/// Una petición en curso: su id (el de la traza) y el Future de su respuesta.
+class _InFlight {
+  final String requestId;
+  final Future<Map<String, dynamic>> future;
+  const _InFlight(this.requestId, this.future);
+}
+
 /// "Pantalla" 1: la ficha de detalle del perfume en el Catálogo.
 ///
 /// Es la lógica de carga sin widgets, para poder usarla también desde el
-/// script de consola. La pantalla del laboratorio la pinta como una tarjeta.
+/// script de consola. La usan la ficha de verdad (perfume_detail_screen) y la
+/// tarjeta del laboratorio. Pide con prioridad de USUARIO: es lo que el
+/// usuario acaba de tocar y está esperando ver.
 class CatalogDetailLoader {
   static const String name = 'ficha';
   final PerfumeRepository repo;
   CatalogDetailLoader([PerfumeRepository? repo]) : repo = repo ?? PerfumeRepository.instance;
 
   Future<Map<String, dynamic>> load(String perfumeId) =>
-      repo.getPerfume(perfumeId, who: name);
+      repo.getPerfume(perfumeId, who: name, priority: Priority.usuario);
 }
 
 /// "Pantalla" 2: el Armario, que también muestra ese perfume.
+///
+/// Lo usa la cara de atrás de cada tarjeta del armario (vault_card_back).
+/// Pide con prioridad de FONDO: al abrir el armario se cargan los datos de
+/// todos los frascos a la vez, aunque el usuario aún no los esté mirando.
 class VaultLoader {
   static const String name = 'armario';
   final PerfumeRepository repo;
   VaultLoader([PerfumeRepository? repo]) : repo = repo ?? PerfumeRepository.instance;
 
   Future<Map<String, dynamic>> load(String perfumeId) =>
-      repo.getPerfume(perfumeId, who: name);
+      repo.getPerfume(perfumeId, who: name, priority: Priority.fondo);
 }
