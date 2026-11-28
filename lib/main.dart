@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'routes/app_routes.dart';
@@ -8,6 +9,7 @@ import 'firebase_options.dart';
 
 import 'package:perfume_dex/services/app_check_services/app_check_service.dart';
 import 'package:perfume_dex/services/preferences_service.dart';
+import 'package:perfume_dex/services/red/trace_log.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -20,6 +22,10 @@ Future<void> main() async {
   await AppCheckService.init();
 
   await PreferencesService.init();
+
+  // La traza de red es Dart puro y no imprime por su cuenta: aquí le decimos
+  // que use debugPrint (en release no saca nada por consola).
+  if (!kReleaseMode) TraceLog.instance.echo = debugPrint;
   runApp(const PerfumeDexApp());
 }
 

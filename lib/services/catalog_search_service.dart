@@ -1,18 +1,20 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
 import '../models/catalog_entry.dart';
 import '../utils/search_normalizer.dart';
+import 'red/catalog_decoder.dart';
+import 'red/catalogo_http_client.dart';
 
 // Descarga el índice del catálogo (catalog/searchIndex) y busca en él en local.
 // Firestore no sabe buscar texto dentro de un campo, así que traemos un único
-// documento con todos los perfumes resumidos: 1 lectura por sesión.
+// documento con todos los perfumes resumidos: 1 descarga por sesión.
 class CatalogSearchService {
   // Singleton: una sola instancia para toda la app, así el índice se descarga
   // una vez y se queda en memoria aunque cambiemos de pantalla.
   CatalogSearchService._();
   static final CatalogSearchService instance = CatalogSearchService._();
 
+  final CatalogoHttpClient _client = CatalogoHttpClient();
   Future<List<CatalogEntry>>? _loading;
   List<CatalogEntry> _entries = const [];
 
@@ -23,29 +25,24 @@ class CatalogSearchService {
     return _loading ??= _download();
   }
 
+  // En esta rama el índice ya no se lee de Firestore: se pide por HTTP a la
+  // Cloud Function catalogoHttp (/catalogo), que lo saca de catalog/searchIndex
+  // y lo devuelve como JSON. La app espera la red con await y, aparte,
+  // decodifica el JSON en un isolate para no congelar la interfaz.
   Future<List<CatalogEntry>> _download() async {
     try {
-      final snapshot = await FirebaseFirestore.instance
-          .collection('catalog')
-          .doc('searchIndex')
-          .get();
-      final data = snapshot.data();
-      if (data == null || data['items'] is! List) {
+      // 1. Red: esperamos con await. Mientras llega la respuesta el hilo
+      //    principal está libre y la interfaz sigue pintando.
+      final String body = await _client.getRaw('/catalogo');
+
+      // 2. Cálculo: jsonDecode de cientos de KB sí bloquea el hilo, así que en
+      //    Android va a otro isolate. En web no hay isolates: se hace aquí.
+      final List<CatalogEntry> entries =
+          kIsWeb ? decodeCatalog(body) : await decodeCatalogInIsolate(body);
+      if (entries.isEmpty) {
         throw Exception('El índice del catálogo no existe o está vacío.');
       }
 
-      final List<CatalogEntry> entries = [];
-      for (final item in data['items'] as List) {
-        // Solo nos valen los elementos que son mapas
-        if (item is Map<String, dynamic>) {
-          // Transformamos el mapa a nuestro tipo
-          final CatalogEntry entry = CatalogEntry.fromMap(item);
-          // Sin id no se podría abrir el detalle
-          if (entry.id.isNotEmpty) {
-            entries.add(entry);
-          }
-        }
-      }
       // Barajamos una sola vez por sesión
       entries.shuffle();
       debugPrint('Índice del catálogo descargado: ${entries.length} perfumes');
