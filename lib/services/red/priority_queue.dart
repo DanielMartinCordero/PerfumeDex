@@ -12,7 +12,9 @@ enum Priority {
 /// creó la cola).
 class QueuedTask {
   final String id;
-  final Priority priority;
+
+  /// No es final: [PriorityRequestQueue.promote] puede subirla a usuario.
+  Priority priority;
   final Future<void> Function() run;
   final int enqueuedMs;
   int? startedMs;
@@ -79,15 +81,43 @@ class PriorityRequestQueue {
   int get pendingCount => _pending.length;
   int get runningCount => _running;
 
-  /// Encola [run] y devuelve un Future que acaba cuando la tarea termina.
-  Future<void> add(Priority priority, String id, Future<void> Function() run) {
-    final task = QueuedTask(id, priority, run, nowMs);
+  /// Encola [run] y devuelve un Future con lo que devuelva [run] cuando la
+  /// tarea se haya ejecutado (o su error, si falla).
+  Future<T> add<T>(Priority priority, String id, Future<T> Function() run) {
+    final Completer<T> result = Completer<T>();
+    // La cola solo necesita saber cuándo acaba la tarea; el resultado (por
+    // ejemplo, el JSON de un perfume) se lo pasamos a quien la encoló.
+    Future<void> wrapped() async {
+      try {
+        result.complete(await run());
+      } catch (e, st) {
+        result.completeError(e, st);
+        rethrow; // para que la traza apunte "falla"
+      }
+    }
+
+    final task = QueuedTask(id, priority, wrapped, nowMs);
     _pending.add(task);
     history.add(task);
     _trace.log(id, 'encolada (pendientes: ${_pending.length})',
         tag: '${priority.name}/enCola');
     _pump();
-    return task._done.future;
+    return result.future;
+  }
+
+  /// Sube a prioridad de usuario una tarea de fondo que aún espera en la
+  /// cola. Sirve cuando el usuario pide algo que ya estaba pedido en segundo
+  /// plano: sin esto, el usuario esperaría con prioridad de fondo.
+  /// Devuelve false si la tarea ya había empezado (o no existe).
+  bool promote(String id) {
+    for (final QueuedTask t in _pending) {
+      if (t.id == id && t.priority == Priority.fondo) {
+        t.priority = Priority.usuario;
+        _trace.log(id, 'sube a prioridad de usuario', tag: 'usuario/enCola');
+        return true;
+      }
+    }
+    return false;
   }
 
   // Mientras haya huecos libres y tareas pendientes, saca la siguiente.

@@ -202,6 +202,24 @@ void main() {
       expect(order, ['f1', 'u1', 'f2', 'f3', 'f4']);
     });
 
+    test('devuelve el resultado de la tarea', () async {
+      final queue = PriorityRequestQueue(slots: 1);
+      final int value = await queue.add(Priority.usuario, 'u', () async => 42);
+      expect(value, 42);
+    });
+
+    test('promote sube una de fondo pendiente por delante de las demás', () async {
+      final queue = PriorityRequestQueue(slots: 1, aging: false);
+      final order = <String>[];
+      final all = [
+        for (int i = 1; i <= 3; i++) queue.add(Priority.fondo, 'f$i', job(order, 'f$i', 20)),
+      ];
+      expect(queue.promote('f3'), isTrue);
+      expect(queue.promote('f1'), isFalse); // ya estaba en curso
+      await Future.wait(all);
+      expect(order, ['f1', 'f3', 'f2']);
+    });
+
     test('sin aging el fondo espera mientras el usuario no pare; con aging no',
         () async {
       Future<int> fondoStart(bool aging) async {
