@@ -163,6 +163,11 @@ Pestaña Isolates → Ejecutar todo. 993 perfumes por copia. Traza completa:
   abiertos: 0`. `cancel()` espera el aviso de `onExit` (máx. 2 s) antes de
   cerrar los puertos: si los cerrara antes, ese aviso no podría llegar y no
   quedaría demostrado que el isolate murió.
+- **Saliendo de la pantalla a mitad** (`b1_cierre_pantalla.txt`, ×20): al
+  cerrar el laboratorio con el isolate trabajando, `dispose()` lo cancela y la
+  traza dice `cancelado → kill enviado → onExit recibido (4 ms después) →
+  puertos abiertos: 0 → pantalla cerrada, puertos abiertos: 0`. Si se sale
+  antes, durante la descarga, el isolate ni se lanza ("respuesta descartada").
 
 Tamaño de la respuesta de `/catalogo` (993 perfumes en el índice): ~278 KB
 con 1 copia y ~5,5 MB con 20 copias.

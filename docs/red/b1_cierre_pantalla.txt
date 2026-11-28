@@ -1,0 +1,24 @@
+# Salir del laboratorio con el isolate trabajando
+
+Móvil Android, `flutter run --profile`, pestaña Isolates, ×20 copias,
+"Isolate cancelable" y, mientras decodifica, flecha atrás para salir del
+laboratorio (28-nov-2026). Transcrita de la pestaña Traza.
+
+Lectura: el isolate se lanzó a las 18:10:51.031 y la pantalla se cerró
+~0,45 s después, a mitad de la decodificación (×20 tarda ~1,2 s). Al
+destruirse la pantalla (dispose) se cancela el isolate: kill enviado, el
+aviso onExit llega 4 ms después (el isolate terminó de verdad), se cierran
+los puertos (0) y solo entonces se apunta "pantalla cerrada, puertos
+abiertos: 0". No queda nada abierto aunque el usuario se vaya a mitad.
+
+## Traza
+
+18:10:50.473  +128036ms  #r005  inicio GET /catalogo?copias=20 (intento 1)
+18:10:51.003  +128566ms  #r005  fin red 200 (529 ms, 5605 KB)
+18:10:51.021  +128584ms  #r005  decodificando (Isolate cancelable)
+18:10:51.031  +128594ms  #r005  isolate: lanzado
+18:10:51.484  +129047ms  #r005  isolate: cancelado
+18:10:51.484  +129047ms  #r005  isolate: kill enviado
+18:10:51.488  +129051ms  #r005  isolate: onExit recibido (isolate terminado)
+18:10:51.488  +129051ms  #r005  puertos abiertos: 0
+18:10:51.488  +129051ms  #lab  pantalla cerrada, puertos abiertos: 0
