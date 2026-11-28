@@ -88,7 +88,13 @@ class Perfume {
       );
       throw Exception('El documento Firestore no contiene datos.');
     }
+    return Perfume.fromMap(snapshot.id, data);
+  }
 
+  // Crea el perfume a partir de un mapa con sus campos. Lo usan Firestore
+  // (fromFirestore, arriba) y la respuesta JSON de la Cloud Function
+  // catalogoHttp (/perfume/<id>), que trae los mismos campos.
+  factory Perfume.fromMap(String id, Map<String, dynamic> data) {
     //Revisión previa de que los datos recibidos son los esperados
     Map<String, List<String>> parsedNotes = {};
 
@@ -114,7 +120,7 @@ class Perfume {
           .toList();
     }
     return Perfume(
-      id: snapshot.id,
+      id: id,
       brand: data['brand'] as String? ?? 'Desconocida',
       name: data['name'] as String? ?? 'Desconocido',
       nominalMl: (data['nominalMl'] as num?)?.toInt(),
