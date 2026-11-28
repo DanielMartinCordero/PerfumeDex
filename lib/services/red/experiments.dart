@@ -185,7 +185,8 @@ Future<ExperimentReport> runDuplicates(
 
   // Un cliente solo para el repositorio: así sentRequests cuenta únicamente
   // las peticiones de perfumes, no las del contador.
-  final repo = PerfumeRepository.instance
+  // Repositorio propio del experimento: no toca el de la app.
+  final repo = PerfumeRepository()
     ..mode = mode
     ..retraso = retraso
     ..client = CatalogoHttpClient()

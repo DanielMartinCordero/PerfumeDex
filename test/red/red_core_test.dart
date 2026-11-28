@@ -150,7 +150,7 @@ void main() {
   group('PerfumeRepository', () {
     Future<int> duplicatesIn(DedupMode mode) async {
       final server = FakeServer();
-      final repo = PerfumeRepository.instance
+      final repo = PerfumeRepository()
         ..mode = mode
         ..client = CatalogoHttpClient(client: server.client);
       final detail = CatalogDetailLoader(repo);
@@ -172,7 +172,7 @@ void main() {
 
     test('no es una caché: al acabar, la siguiente vez se vuelve a pedir', () async {
       final server = FakeServer();
-      final repo = PerfumeRepository.instance
+      final repo = PerfumeRepository()
         ..mode = DedupMode.conProteccion
         ..client = CatalogoHttpClient(client: server.client);
       await repo.getPerfume('p', who: 'ficha');

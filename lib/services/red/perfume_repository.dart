@@ -28,10 +28,14 @@ enum DedupMode {
 /// experimento el "después" saldría 0 duplicados por culpa de la caché y no
 /// de la protección.
 class PerfumeRepository {
-  // Singleton: las dos pantallas tienen que compartir el mismo mapa. Si cada
-  // una tuviera su repositorio, cada una tendría su mapa y no se verían.
-  PerfumeRepository._();
-  static final PerfumeRepository instance = PerfumeRepository._();
+  /// La instancia que usa la app: la ficha y el armario tienen que compartir
+  /// el mismo mapa. Si cada una tuviera su repositorio, cada una tendría su
+  /// mapa y no se verían.
+  static final PerfumeRepository instance = PerfumeRepository();
+
+  /// El laboratorio crea los suyos con este constructor, para que sus
+  /// experimentos (cambiar el modo o el retraso) no toquen la app.
+  PerfumeRepository();
 
   DedupMode mode = DedupMode.conProteccion;
 

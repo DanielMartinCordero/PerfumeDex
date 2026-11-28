@@ -16,7 +16,9 @@ class DuplicatesTab extends StatefulWidget {
 
 class _DuplicatesTabState extends State<DuplicatesTab>
     with AutomaticKeepAliveClientMixin, ExperimentRunner {
-  final PerfumeRepository _repo = PerfumeRepository.instance;
+  // Repositorio propio de la pestaña: así cambiar el modo o el retraso aquí
+  // no afecta a la ficha ni al armario de verdad.
+  final PerfumeRepository _repo = PerfumeRepository();
   bool _protected = true;
   List<String>? _ids;
   int _next = 0;
