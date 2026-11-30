@@ -1,10 +1,10 @@
-# PerfumeDex
+# Perfuvia
 
 A mobile and web app for fragrance collectors: browse a perfume catalog, keep a personal vault of the bottles you own and (planned) work out how much liquid is left in an opaque bottle from its weight.
 
 Built with **Flutter** and **Firebase** (Authentication, Cloud Firestore, Cloud Functions, App Check and Hosting). Runs on **Android** and **Web**. iOS is not configured.
 
-**Live demo:** [perfumedex.com](https://perfumedex.com)
+**Live demo:** [perfuvia.com](https://perfuvia.com)
 
 ## Current features
 
@@ -183,17 +183,17 @@ Each bottle in the vault can carry a photo taken by its owner. It is added from 
 
 - **Android** uses `google_sign_in` 7: the native account picker returns an ID token, which is exchanged for a Firebase credential (`GoogleAuthProvider.credential`). Google only accepts it if the Android app registered in Firebase has the fingerprints of the key that signed the build:
   - Get the SHA-1 and SHA-256 with `cd android && ./gradlew signingReport` (variant `debug`), or with `keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android`.
-  - Add both in Firebase console > Project settings > Your apps > Android app (`com.perfumedex.app`) > Add fingerprint, then download `google-services.json` again.
+  - Add both in Firebase console > Project settings > Your apps > Android app (`com.perfuvia.app`) > Add fingerprint, then download `google-services.json` again.
   - With the fingerprint, Firebase creates the **Android OAuth client** (package name + SHA-1) in Google Cloud. `google-services.json` also carries the **web OAuth client ID**, which `google_sign_in` uses as its server client ID so the ID token is issued for Firebase.
   - Every machine that builds the app needs the same debug keystore or its own fingerprint registered. A release build signed with another key (Google Play) needs its own fingerprints too.
-- **Web** uses Firebase Auth's `signInWithPopup` with `GoogleAuthProvider`, which works with the web OAuth client that Firebase created. Every domain that serves the app must be in Authentication > Settings > Authorized domains: `localhost`, `parfumdex.web.app` and `perfumedex.com`.
+- **Web** uses Firebase Auth's `signInWithPopup` with `GoogleAuthProvider`, which works with the web OAuth client that Firebase created. Every domain that serves the app must be in Authentication > Settings > Authorized domains: `localhost`, `parfumdex.web.app` and `perfuvia.com`.
 - **Cancel and errors.** Closing the picker (Android) or the popup (web) returns to the login screen with no error. A blocked popup and other failures show a message.
 - **Account and profile.** The first Google sign-in creates the profile in `users/{uid}`; later sign-ins read the existing one.
 - The fingerprints and client IDs are not secrets, but the files that carry them (`google-services.json`, `firebase_options.dart`) stay out of Git (see [Configuration and credentials](#configuration-and-credentials)).
 
 ## Web deployment
 
-The web app is live at **[perfumedex.com](https://perfumedex.com)**, served by Firebase Hosting with a custom domain (`www.perfumedex.com` redirects to it, and `parfumdex.web.app` serves the same build).
+The web app is live at **[perfuvia.com](https://perfuvia.com)**, served by Firebase Hosting with a custom domain (`www.perfuvia.com` redirects to it, and `parfumdex.web.app` serves the same build).
 
 ```bash
 flutter build web --release
@@ -225,8 +225,8 @@ The backend is pay-as-you-go, so a bug or abuse could turn into a bill. Several 
 ### 1. Clone and install
 
 ```bash
-git clone https://github.com/DanielMartinCordero/PerfumeDex.git
-cd PerfumeDex
+git clone https://github.com/DanielMartinCordero/Perfuvia.git
+cd Perfuvia
 flutter pub get
 ```
 
@@ -246,7 +246,7 @@ Choose one:
 - **Use your own Firebase project:**
   1. Create a Firebase project and enable **Authentication > Email/Password/Google** and **Firestore Database**.
   2. Install the FlutterFire CLI and run `flutterfire configure --platforms=android,web`.
-     When asked for the Android package name, use `com.perfumedex.app`, or change `applicationId` in `android/app/build.gradle.kts` to match the one you register.
+     When asked for the Android package name, use `com.perfuvia.app`, or change `applicationId` in `android/app/build.gradle.kts` to match the one you register.
   3. Publish the rules in `lib/firestore.rules` and the composite indexes in `firestore.indexes.json` with `firebase deploy --only firestore`. The indexes take a few minutes to build; until then the catalog filters show an error.
   4. Load the perfume shops: in `tools/stores`, run `npm install`, then `node seed_stores.mjs <shops.json>` to preview and add `--upload` to write them (same service-account key, saved as `tools/stores/serviceAccountKey.json`). Then deploy the function (it needs the Blaze plan). It is written in Python 3.14: in `functions`, create the virtual environment the Firebase CLI expects with `py -3.14 -m venv venv` (macOS/Linux: `python3.14 -m venv venv`), install the dependencies with `venv\Scripts\pip install -r requirements.txt` (macOS/Linux: `venv/bin/pip`), then run `firebase deploy --only functions` from the project root.
   5. Load the catalog with the seeder in `tools/seeder` (`npm install`, then `npm run dry-run` and `npm run seed`). It needs a service-account key at `tools/seeder/serviceAccountKey.json` and a perfumes JSON file (default `data/perfumes_demo.json`, or pass `--data <file>`); both are git-ignored, and the demo dataset is not in the repo. It writes both `perfumes` and `catalog/searchIndex`. The catalog list reads `perfumes`, but the search reads the index, so a perfume added by hand in the console appears in the list and not in the search results.

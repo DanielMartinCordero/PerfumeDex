@@ -1,5 +1,5 @@
 {
-  "name": "perfumedex-stores-tools",
+  "name": "perfuvia-stores-tools",
   "private": true,
   "description": "Scripts de un solo uso para preparar y subir las perfumerías a Firestore",
   "type": "module",

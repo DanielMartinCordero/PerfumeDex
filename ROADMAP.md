@@ -1,8 +1,8 @@
-# Product Roadmap: PerfumeDex 📱✨
+# Product Roadmap: Perfuvia 📱✨
 
 | Attribute | Details |
 | --- | --- |
-| **Project** | PerfumeDex |
+| **Project** | Perfuvia |
 | **Platform** | Flutter (Multiplatform: Android / Web) |
 | **Backend & Auth** | Firebase (Auth & Cloud Firestore) |
 | **Current Target** | Milestone 2 (Google Sign-In, vault editing, bottle photos, location & store map) — **Mid November** |

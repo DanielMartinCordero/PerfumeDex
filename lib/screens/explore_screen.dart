@@ -174,7 +174,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       // Añadimos el AppBar
-      appBar: AppBar(title: const Text("PerfumeDex")),
+      appBar: AppBar(title: const Text("Perfuvia")),
       body: GestureDetector(
         onTap: () => _searchFocusNode.unfocus(),
         behavior: HitTestBehavior.opaque,

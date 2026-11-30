@@ -1,4 +1,4 @@
-package com.perfumedex.app
+package com.perfuvia.app
 
 import io.flutter.embedding.android.FlutterActivity
 

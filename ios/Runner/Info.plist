@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>PerfumeDex</string>
+	<string>Perfuvia</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -15,7 +15,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>PerfumeDex</string>
+	<string>Perfuvia</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -67,8 +67,8 @@
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
 	<key>NSCameraUsageDescription</key>
-	<string>PerfumeDex usa la cámara para hacer la foto de tus frascos del armario.</string>
+	<string>Perfuvia usa la cámara para hacer la foto de tus frascos del armario.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>PerfumeDex accede a tus fotos para que elijas la imagen de tus frascos del armario.</string>
+	<string>Perfuvia accede a tus fotos para que elijas la imagen de tus frascos del armario.</string>
 </dict>
 </plist>

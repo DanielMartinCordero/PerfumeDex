@@ -8,7 +8,7 @@ plugins {
 }
 
 android {
-    namespace = "com.perfumedex.app"
+    namespace = "com.perfuvia.app"
     // permission_handler_android exige compilar contra la 37 (Flutter trae 36).
     // Solo cambia las APIs disponibles, no los móviles en los que se instala
     compileSdk = 37
@@ -21,7 +21,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.perfumedex.app"
+        applicationId = "com.perfuvia.app"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

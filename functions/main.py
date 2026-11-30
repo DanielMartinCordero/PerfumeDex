@@ -25,6 +25,10 @@ import rate_limit
 # es lo que hace que detecte el kill switch de facturación.
 from billing_guard import stopBilling  # noqa: F401
 
+# Función HTTP de la rama lab/red-concurrence (catálogo por HTTP + JSON).
+# Se despliega aparte: firebase deploy --only functions:catalogoHttp
+from catalogo_http import catalogoHttp  # noqa: F401
+
 initialize_app()
 
 # Opciones de todas las funciones de este fichero (billing_guard.py usa las

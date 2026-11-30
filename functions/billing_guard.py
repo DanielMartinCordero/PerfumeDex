@@ -1,4 +1,4 @@
-"""Corte automático de facturación (kill switch) de PerfumeDex.
+"""Corte automático de facturación (kill switch) de Perfuvia.
 
 Escucha el tema de Pub/Sub `budget-alerts`, donde publican:
   - el presupuesto de Cloud Billing (varias veces al día):
