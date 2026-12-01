@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
+import 'package:perfuvia/services/auth_service.dart';
 
 import 'firebase_options.dart';
 import 'routes/app_routes.dart';
@@ -23,8 +24,14 @@ Future<void> main() async {
   //    asíncrono: sin esto, currentUser sería null un instante y el guard
   //    del router mandaría al login al recargar en /explore.
   await FirebaseAuth.instance.authStateChanges().first;
+  // 4. Sin sesión guardada (primera visita, datos borrados o incógnito):
+//    entra como invitado antes de pintar, para que el catálogo cargue.
+  final authService = AuthService();
+  await authService.ensureGuestSession();
+// 5. A partir de aquí, si la sesión se pierde, vuelve a invitado sola.
+  authService.watchSession();
 
-  // 4. Arranca la app y quita el logo.
+  // 6. Arranca la app y quita el logo.
   runApp(const PerfuviaApp());
   FlutterNativeSplash.remove();
 }

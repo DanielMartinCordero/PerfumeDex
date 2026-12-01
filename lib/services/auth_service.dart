@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart'; // Para usar debugPrint
 import 'package:google_sign_in/google_sign_in.dart';
 
+import 'map_services/nearby_stores_service.dart';
 import 'users_service.dart';
 
 // Los tres finales posibles del login con Google
@@ -32,6 +33,32 @@ class AuthService {
   User? get currentUser => _auth.currentUser;
 
   // 4. Método para REGISTRAR con email y contraseña
+  // ¿Tiene cuenta de verdad? Un invitado (anónimo) no cuenta.
+  bool get isRegistered {
+    final user = _auth.currentUser;
+    return user != null && !user.isAnonymous;
+  }
+
+  // Si no hay sesión, entra como invitado. Si falla (sin red), la app
+  // sigue igualmente: el catálogo mostrará su propio error.
+  Future<void> ensureGuestSession() async {
+    if (_auth.currentUser != null) return;
+    try {
+      await _auth.signInAnonymously();
+    } catch (e) {
+      debugPrint('Anonymous sign-in failed: $e');
+    }
+  }
+
+  // Vigila la sesión durante toda la app: si desaparece (cerrar sesión,
+  // registro fallido o cuenta anónima borrada por la limpieza de 30 días),
+  // vuelve a entrar como invitado.
+  void watchSession() {
+    _auth.authStateChanges().listen((user) {
+      if (user == null) ensureGuestSession();
+    });
+  }
+
   Future<String?> registerWithEmail(
     String email,
     String password,
@@ -228,7 +255,7 @@ class AuthService {
         debugPrint('Error al cerrar sesión de Google: $e');
       }
     }
-
+    NearbyStoresService.instance.clear();
     await _auth.signOut();
   }
 }
