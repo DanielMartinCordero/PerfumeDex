@@ -5,6 +5,7 @@ import 'package:perfuvia/routes/app_routes.dart';
 import '../services/auth_service.dart';
 import '../utils/validators.dart';
 import '../widgets/google_sign_in_button.dart';
+import '../widgets/perfuvia_logo.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -111,11 +112,7 @@ class _LoginScreenState extends State<LoginScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Icon(
-                  Icons.lock_person,
-                  size: 80,
-                  color: Colors.deepPurple,
-                ),
+                const PerfuviaLogo(height: 140),
                 const SizedBox(height: 40),
                 TextFormField(
                   validator: Validators.validateEmail,

@@ -5,6 +5,7 @@ import '../routes/app_routes.dart';
 import '../services/auth_service.dart';
 import '../utils/validators.dart';
 import '../widgets/google_sign_in_button.dart';
+import '../widgets/perfuvia_logo.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -138,11 +139,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Icon(
-                  Icons.lock_person,
-                  size: 80,
-                  color: Colors.deepPurple,
-                ),
+                const PerfuviaLogo(height: 140),
                 const SizedBox(height: 24),
                 TextFormField(
                   controller: _emailController,

@@ -51,6 +51,8 @@ dependencies:
   image_picker: ^1.2.4
   permission_handler: ^13.0.2
   image: ^4.12.0
+  # In dependencies (not dev): preserve()/remove() are called at runtime
+  flutter_native_splash: ^2.4.8
 
 dev_dependencies:
   flutter_test:
@@ -62,6 +64,7 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -73,6 +76,11 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  # Only the PNGs the app draws (PerfuviaLogo). Source files and large icons
+  # live in design/identity/ and are NOT bundled into the app.
+  assets:
+    - assets/logo/
 
   # To add assets to your application, add an assets section, like this:
   # assets:
@@ -104,3 +112,24 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+# App icon: dart run flutter_launcher_icons
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "design/identity/icon/perfuvia-icon-1024.png"
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: "design/identity/icon/perfuvia-icon-adaptive-foreground-1024.png"
+  remove_alpha_ios: true
+
+# Native splash screen: dart run flutter_native_splash:create
+flutter_native_splash:
+  color: "#FFFFFF"
+  image: assets/logo/perfuvia-logo.png
+  color_dark: "#0B0E0F"
+  image_dark: assets/logo/perfuvia-logo-dark.png
+  android_12:
+    color: "#FFFFFF"
+    image: design/identity/icon/perfuvia-icon-adaptive-foreground-1024.png
+    color_dark: "#0B0E0F"
+    image_dark: design/identity/icon/perfuvia-icon-adaptive-foreground-dark-1024.png

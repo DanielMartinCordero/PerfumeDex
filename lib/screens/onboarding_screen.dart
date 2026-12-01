@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:perfuvia/services/preferences_service.dart';
 
 import '../routes/app_routes.dart';
+import '../widgets/perfuvia_logo.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -34,12 +35,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            // Botón "Saltar" arriba a la derecha
-            Align(
-              alignment: Alignment.topRight,
-              child: TextButton(
-                onPressed: _completeOnboarding,
-                child: const Text('Saltar'),
+            // Logo a la izquierda y "Saltar" a la derecha
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 12, 8, 0),
+              child: Row(
+                children: [
+                  const PerfuviaLogo(
+                    variant: PerfuviaLogoVariant.horizontal,
+                    height: 32,
+                  ),
+                  const Spacer(),
+                  TextButton(
+                    onPressed: _completeOnboarding,
+                    child: const Text('Saltar'),
+                  ),
+                ],
               ),
             ),
 

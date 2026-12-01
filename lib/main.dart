@@ -1,26 +1,32 @@
-import 'package:flutter/material.dart';
-
-import 'routes/app_routes.dart';
-
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_native_splash/flutter_native_splash.dart';
 
 import 'firebase_options.dart';
-
-import 'package:perfuvia/services/app_check_services/app_check_service.dart';
-import 'package:perfuvia/services/preferences_service.dart';
+import 'routes/app_routes.dart';
+import 'services/app_check_services/app_check_service.dart';
+import 'services/preferences_service.dart';
 
 Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  final binding = WidgetsFlutterBinding.ensureInitialized();
 
-  // Inicializamos Firebase con la configuración específica de la plataforma (Web/Android/iOS)
+  // 1. Deja puesto el splash nativo (el logo) mientras cargamos.
+  FlutterNativeSplash.preserve(widgetsBinding: binding);
+
+  // 2. Servicios que la app necesita antes de pintar nada.
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-
-  // App Check: solo la app auténtica puede hablar con Firestore y Functions.
-  // Tiene que ir antes de cualquier lectura de Firestore.
-  await AppCheckService.init();
-
+  await AppCheckService.init(); // antes de cualquier lectura de Firestore
   await PreferencesService.init();
+
+  // 3. Espera a que Firebase recupere la sesión guardada. En web es
+  //    asíncrono: sin esto, currentUser sería null un instante y el guard
+  //    del router mandaría al login al recargar en /explore.
+  await FirebaseAuth.instance.authStateChanges().first;
+
+  // 4. Arranca la app y quita el logo.
   runApp(const PerfuviaApp());
+  FlutterNativeSplash.remove();
 }
 
 class PerfuviaApp extends StatelessWidget {

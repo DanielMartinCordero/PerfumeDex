@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 import 'package:perfuvia/screens/explore_screen.dart';
 
 import '../screens/profile_screen.dart';
-import '../screens/splash_screen.dart';
 import '../screens/onboarding_screen.dart';
 import '../screens/login_screen.dart';
 import '../screens/register_screen.dart';
@@ -11,9 +10,10 @@ import '../screens/home_shell.dart';
 import '../screens/vault_screen.dart';
 import '../screens/perfume_detail_screen.dart';
 import '../models/perfume.dart';
+import '../services/preferences_service.dart';
 
 class AppRoutes {
-  static const String splash = '/';
+  static const String root = '/';
   static const String onboarding = '/onboarding';
   static const String login = '/login';
   static const String register = '/register';
@@ -22,7 +22,7 @@ class AppRoutes {
   static const String profile = '/profile';
 
   static final GoRouter appRouter = GoRouter(
-    initialLocation: splash,
+    initialLocation: root,
     // 2. GUARDIA DE NAVEGACIÓN GLOBAL (Route Guard)
     redirect: (context, state) {
       // Comprobamos si hay sesión activa en Firebase en este instante
@@ -30,7 +30,7 @@ class AppRoutes {
 
       // Obtenemos la ruta exacta a la que intenta acceder el usuario
       final String location = state.matchedLocation;
-      List<String> publicRoutes = [splash, onboarding, login, register];
+      List<String> publicRoutes = [root, onboarding, login, register];
       // Definimos cuáles son las rutas públicas (a las que se puede entrar sin cuenta)
       final bool isPublicRoute = publicRoutes.contains(location);
 
@@ -49,7 +49,16 @@ class AppRoutes {
     },
 
     routes: [
-      GoRoute(path: splash, builder: (context, state) => const SplashScreen()),
+      // "/" no es una pantalla: solo decide a dónde ir al abrir la app.
+      // main.dart ya esperó a Firebase y a la sesión, así que currentUser es fiable.
+      GoRoute(
+        path: root,
+        redirect: (context, state) {
+          if (PreferencesService.isFirstTime) return onboarding;
+          final bool isLoggedIn = FirebaseAuth.instance.currentUser != null;
+          return isLoggedIn ? explore : login;
+        },
+      ),
       GoRoute(
         path: onboarding,
         builder: (context, state) => const OnboardingScreen(),
