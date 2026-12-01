@@ -4,7 +4,14 @@ service cloud.firestore {
 
     // ---------- Ayudantes ----------
     function signedIn() { return request.auth != null; }
-    function isUser(uid) { return signedIn() && request.auth.uid == uid; }
+    // Registrado = con sesión y sin ser invitado (anónimo). El token dice
+    // cómo se entró: 'anonymous', 'password', 'google.com'...
+    function isRegistered() {
+      return signedIn()
+        && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+    // Perfil y armario solo para su dueño, y solo si está registrado.
+    function isUser(uid) { return isRegistered() && request.auth.uid == uid; }
 
     // Obliga a que toda consulta de lista lleve .limit(n) con n <= max.
     function smallList(max) {
@@ -41,7 +48,7 @@ service cloud.firestore {
     // Un usuario = un handle. El handle y el perfil se crean juntos y se
     // borran juntos (mismo batch), así nadie puede acaparar nombres.
     match /usernames/{handle} {
-      allow create: if signedIn()
+      allow create: if isRegistered()
         && handle.matches('^[a-z0-9]{3,30}$')
         && request.resource.data.keys().hasOnly(['uid', 'createdAt'])
         && request.resource.data.uid == request.auth.uid
@@ -52,7 +59,7 @@ service cloud.firestore {
         && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.username == handle;
       allow update: if false;
       // Solo se libera el handle si en el mismo batch se borra el perfil.
-      allow delete: if signedIn() && resource.data.uid == request.auth.uid
+      allow delete: if isRegistered() && resource.data.uid == request.auth.uid
         && !existsAfter(/databases/$(database)/documents/users/$(request.auth.uid));
     }
 
