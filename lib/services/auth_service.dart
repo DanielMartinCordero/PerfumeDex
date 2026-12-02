@@ -32,7 +32,6 @@ class AuthService {
   // 3. Getter para obtener el usuario actual de forma síncrona
   User? get currentUser => _auth.currentUser;
 
-  // 4. Método para REGISTRAR con email y contraseña
   // ¿Tiene cuenta de verdad? Un invitado (anónimo) no cuenta.
   bool get isRegistered {
     final user = _auth.currentUser;
@@ -59,6 +58,7 @@ class AuthService {
     });
   }
 
+  // 4. Método para REGISTRAR con email y contraseña
   Future<String?> registerWithEmail(
     String email,
     String password,

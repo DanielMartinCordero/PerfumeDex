@@ -21,14 +21,15 @@ Future<void> main() async {
   await PreferencesService.init();
 
   // 3. Espera a que Firebase recupere la sesión guardada. En web es
-  //    asíncrono: sin esto, currentUser sería null un instante y el guard
-  //    del router mandaría al login al recargar en /explore.
+  //    asíncrono: sin esto, currentUser sería null un instante y se crearía
+  //    un invitado nuevo aunque hubiera sesión guardada.
   await FirebaseAuth.instance.authStateChanges().first;
+
   // 4. Sin sesión guardada (primera visita, datos borrados o incógnito):
-//    entra como invitado antes de pintar, para que el catálogo cargue.
+  //    entra como invitado antes de pintar, para que el catálogo cargue.
   final authService = AuthService();
   await authService.ensureGuestSession();
-// 5. A partir de aquí, si la sesión se pierde, vuelve a invitado sola.
+  // 5. A partir de aquí, si la sesión se pierde, vuelve a invitado sola.
   authService.watchSession();
 
   // 6. Arranca la app y quita el logo.

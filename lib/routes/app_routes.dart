@@ -1,4 +1,4 @@
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:perfuvia/screens/explore_screen.dart';
 
@@ -10,6 +10,7 @@ import '../screens/home_shell.dart';
 import '../screens/vault_screen.dart';
 import '../screens/perfume_detail_screen.dart';
 import '../models/perfume.dart';
+import '../services/auth_service.dart';
 import '../services/preferences_service.dart';
 
 class AppRoutes {
@@ -24,27 +25,13 @@ class AppRoutes {
   static final GoRouter appRouter = GoRouter(
     initialLocation: root,
     // 2. GUARDIA DE NAVEGACIÓN GLOBAL (Route Guard)
+
     redirect: (context, state) {
-      // Comprobamos si hay sesión activa en Firebase en este instante
-      final bool isLoggedIn = FirebaseAuth.instance.currentUser != null;
-
-      // Obtenemos la ruta exacta a la que intenta acceder el usuario
-      final String location = state.matchedLocation;
-      List<String> publicRoutes = [root, onboarding, login, register];
-      // Definimos cuáles son las rutas públicas (a las que se puede entrar sin cuenta)
-      final bool isPublicRoute = publicRoutes.contains(location);
-
-      // CASO A: NO está logueado e intenta entrar a una ruta privada (/explore, /vault, /profile)
-      if (!isLoggedIn && !isPublicRoute) {
-        return login; // Bloqueado: lo mandamos directo al Login
-      }
-
-      // CASO B: SÍ está logueado pero intenta volver a /login o /register escribiendo la URL
-      if (isLoggedIn && (location == login || location == register)) {
-        return explore; // Ya tiene sesión: lo mandamos dentro de la app
-      }
-
-      // CASO C: Todo correcto, permitimos que continúe a la ruta solicitada
+      // Ruta a la que va
+      final location = state.matchedLocation;
+      // Con cuenta ya no pinta nada en login o registro: al catálogo.
+      final bool isAuthPage = location == login || location == register;
+      if (isAuthPage && AuthService().isRegistered) return explore;
       return null;
     },
 
@@ -54,9 +41,10 @@ class AppRoutes {
       GoRoute(
         path: root,
         redirect: (context, state) {
-          if (PreferencesService.isFirstTime) return onboarding;
-          final bool isLoggedIn = FirebaseAuth.instance.currentUser != null;
-          return isLoggedIn ? explore : login;
+          // La bienvenida solo la primera vez y solo en móvil: en web se entra
+          // directo al catálogo (la gente llega desde Google a ver perfumes).
+          if (!kIsWeb && PreferencesService.isFirstTime) return onboarding;
+          return explore;
         },
       ),
       GoRoute(
