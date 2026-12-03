@@ -1,4 +1,4 @@
-<!DOCTYPE html><html><head>
+<!DOCTYPE html><html lang="es"><head>
   <!--
     If you are serving your web app in a path other than the root, change the
     href value below to reflect the base path you are serving from.
@@ -16,7 +16,26 @@
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="Perfuvia: tu colección de perfumes y tu diario olfativo, sin ruido.">
+  <meta name="description" content="Explora casi 1.000 perfumes y sus notas, compara precios entre tiendas y encuentra perfumerías cerca de ti. Organiza tu colección de perfumes gratis.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://perfuvia.com/">
+
+  <!-- Open Graph / redes sociales -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Perfuvia">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:title" content="Perfuvia: catálogo de perfumes, precios y tiendas cerca">
+  <meta property="og:description" content="Explora casi 1.000 perfumes y sus notas, compara precios entre tiendas y encuentra perfumerías cerca de ti. Organiza tu colección de perfumes gratis.">
+  <meta property="og:url" content="https://perfuvia.com/">
+  <meta property="og:image" content="https://perfuvia.com/icons/Icon-512.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Perfuvia: catálogo de perfumes, precios y tiendas cerca">
+  <meta name="twitter:description" content="Explora casi 1.000 perfumes y sus notas, compara precios entre tiendas y encuentra perfumerías cerca de ti. Organiza tu colección de perfumes gratis.">
+  <meta name="twitter:image" content="https://perfuvia.com/icons/Icon-512.png">
+
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"WebApplication","name":"Perfuvia","url":"https://perfuvia.com/","description":"Explora casi 1.000 perfumes y sus notas, compara precios entre tiendas y encuentra perfumerías cerca de ti. Organiza tu colección de perfumes gratis.","applicationCategory":"LifestyleApplication","operatingSystem":"Web, Android","inLanguage":"es","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}
+  </script>
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
@@ -29,7 +48,7 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" type="image/png" href="favicon.png">
 
-  <title>Perfuvia</title>
+  <title>Perfuvia: catálogo de perfumes, precios y tiendas cerca</title>
   <link rel="manifest" href="manifest.json">
   <style id="splash-screen-style">
     html {
@@ -89,6 +108,19 @@
       right: 0;
     }
 
+    #seo-text {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+
     @media (prefers-color-scheme: dark) {
       body {
         background-color: #0B0E0F;
@@ -105,10 +137,24 @@
   <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport">
 </head>
 <body>
+  <main id="seo-text">
+    <h1>Perfuvia: catálogo de perfumes, precios y tiendas cerca de ti</h1>
+    <p>Busca entre casi 1.000 perfumes, consulta sus notas olfativas, compara precios en varias tiendas y encuentra perfumerías cerca de ti para comprarlo. Gratis, desde el móvil o el ordenador.</p>
+    <h2>Qué puedes hacer con Perfuvia</h2>
+    <ul>
+      <li><strong>Catálogo de perfumes</strong>: casi 1.000 fragancias de hombre, mujer y unisex con sus notas de salida, corazón y fondo, filtrables por género y estación.</li>
+      <li><strong>Comparador de precios</strong>: consulta el precio de cada perfume en varias tiendas y elige la opción más barata.</li>
+      <li><strong>Tiendas cercanas</strong>: localiza en el mapa las perfumerías más próximas en España donde comprar el perfume.</li>
+      <li><strong>Tu colección</strong>: guarda los perfumes que tienes, los ml que te quedan, una foto del frasco, tu valoración y cuánto te cuesta cada pulverización.</li>
+    </ul>
+  </main>
+  <noscript>
+    <p>Perfuvia necesita JavaScript para funcionar. Actívalo en tu navegador para usar la aplicación.</p>
+  </noscript>
   <picture id="splash">
       <source srcset="splash/img/light-1x.png 1x, splash/img/light-2x.png 2x, splash/img/light-3x.png 3x, splash/img/light-4x.png 4x" media="(prefers-color-scheme: light)">
       <source srcset="splash/img/dark-1x.png 1x, splash/img/dark-2x.png 2x, splash/img/dark-3x.png 3x, splash/img/dark-4x.png 4x" media="(prefers-color-scheme: dark)">
-      <img class="center" aria-hidden="true" src="splash/img/light-1x.png" alt="">
+      <img class="center" aria-hidden="true" src="splash/img/light-1x.png" alt="Perfuvia">
   </picture>
   <!--
     You can customize the "flutter_bootstrap.js" script.
