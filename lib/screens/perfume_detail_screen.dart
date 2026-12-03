@@ -1,6 +1,10 @@
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
 import '../models/perfume.dart';
+import '../routes/app_routes.dart';
+import '../services/auth_service.dart';
 import '../services/perfumes_service.dart';
 import '../services/vault_service.dart';
 import '../widgets/nearby_stores/nearby_stores_section.dart';
@@ -41,6 +45,19 @@ class _PerfumeDetailScreenState extends State<PerfumeDetailScreen> {
 
   // Función extraída para manejar la lógica de añadir al armario
   Future<void> _handleAddPerfumeToVault(Perfume perfume) async {
+    // Invitado: no tiene armario, y las reglas rechazarían la consulta.
+    // Se le avisa y se le lleva al armario, que le enseña la vista para
+    // crear cuenta. El perfume no se guarda para después (no hace falta).
+    if (!AuthService().isRegistered) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Crea una cuenta para guardar perfumes en tu armario'),
+        ),
+      );
+      context.go(AppRoutes.vault);
+      return;
+    }
+
     setState(() {
       _isAdding = true;
     });
