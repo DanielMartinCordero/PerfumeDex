@@ -1,23 +1,65 @@
 import 'package:cloud_firestore/cloud_firestore.dart' show GeoPoint;
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import 'package:perfuvia/routes/app_routes.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../services/auth_service.dart';
 import '../services/map_services/nearby_stores_service.dart';
 import '../services/users_service.dart';
 import '../models/user_profile.dart';
 import '../utils/validators.dart';
+import '../widgets/guest_prompt.dart';
 
-class ProfileScreen extends StatefulWidget {
+// Pantalla del perfil. Solo decide qué pintar según la sesión:
+// - invitado (o sin sesión): GuestPrompt invitando a crear cuenta.
+// - registrado: su perfil (_RegisteredProfile).
+// El StreamBuilder vuelve a ejecutar el builder cada vez que cambia la
+// sesión, así que al cerrar sesión la pantalla pasa sola a la vista de
+// invitado, sin navegar.
+class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
   @override
-  State<ProfileScreen> createState() => _ProfileScreenState();
+  Widget build(BuildContext context) {
+    return StreamBuilder<User?>(
+      stream: FirebaseAuth.instance.authStateChanges(),
+      // Sin esto, en el primer frame snapshot.data es null y un usuario
+      // registrado vería un instante la vista de invitado.
+      initialData: FirebaseAuth.instance.currentUser,
+      builder: (context, snapshot) {
+        final User? user = snapshot.data;
+
+        // Invitado: no se crea _RegisteredProfile, así que no se lee
+        // users/{uid}, que las reglas le rechazarían.
+        if (user == null || user.isAnonymous) {
+          return Scaffold(
+            appBar: AppBar(title: const Text("Perfuvia")),
+            body: const GuestPrompt(
+              icon: Icons.person_outline,
+              title: 'Personalización y perfil',
+              message: 'Crea una cuenta para editar tus preferencias y '
+                  'ser uno más de la comunidad.',
+            ),
+          );
+        }
+
+        // key con el uid: si cambia la cuenta, Flutter tira el perfil
+        // anterior y crea uno nuevo (su initState carga el de la nueva cuenta).
+        return _RegisteredProfile(key: ValueKey(user.uid));
+      },
+    );
+  }
 }
 
-class _ProfileScreenState extends State<ProfileScreen> {
+// El perfil del usuario registrado (lo que antes era ProfileScreen).
+class _RegisteredProfile extends StatefulWidget {
+  const _RegisteredProfile({super.key});
+
+  @override
+  State<_RegisteredProfile> createState() => _RegisteredProfileState();
+}
+
+class _RegisteredProfileState extends State<_RegisteredProfile> {
   final UsersService _usersService = UsersService();
   late Future<UserProfile?> _profileFuture;
   
@@ -286,12 +328,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                   ElevatedButton.icon(
                     onPressed: () async {
+                      // El messenger se coge antes del await: al cerrar
+                      // sesión esta pantalla se destruye (pasa a invitado)
+                      // y context ya no serviría para mostrar el aviso.
+                      final messenger = ScaffoldMessenger.of(context);
                       await AuthService().signOut();
-                      if (!context.mounted) return;
-                      ScaffoldMessenger.of(context).showSnackBar(
+                      messenger.showSnackBar(
                         const SnackBar(content: Text('Sesión cerrada')),
                       );
-                      context.go(AppRoutes.login);
+                      // Sin navegar: el StreamBuilder de ProfileScreen pinta
+                      // solo la vista de invitado al cambiar la sesión.
                     },
                     icon: const Icon(Icons.logout),
                     label: const Text('Cerrar sesión'),

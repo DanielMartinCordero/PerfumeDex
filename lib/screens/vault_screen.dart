@@ -1,4 +1,5 @@
 import 'dart:async'; // <-- Necesario para StreamSubscription
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../routes/app_routes.dart';
@@ -12,16 +13,59 @@ import '../widgets/vault_card/vault_card_edit_overlay.dart';
 import '../widgets/vault_card/vault_card_front.dart';
 import '../widgets/vault_card/vault_card_back.dart';
 import '../widgets/vault_card/vault_edit_sheet.dart';
+import '../widgets/guest_prompt.dart';
 
 
-class VaultScreen extends StatefulWidget {
+// Pantalla del armario. Solo decide qué pintar según la sesión:
+// - invitado (o sin sesión): GuestPrompt invitando a crear cuenta.
+// - registrado: su armario (_RegisteredVault).
+// El StreamBuilder vuelve a ejecutar el builder cada vez que cambia la
+// sesión (entrar, salir, cambiar de cuenta), así que la pantalla se
+// actualiza sola aunque la barra de abajo la mantenga viva.
+class VaultScreen extends StatelessWidget {
   const VaultScreen({super.key});
 
   @override
-  State<VaultScreen> createState() => _VaultScreenState();
+  Widget build(BuildContext context) {
+    return StreamBuilder<User?>(
+      stream: FirebaseAuth.instance.authStateChanges(),
+      // Sin esto, en el primer frame snapshot.data es null y un usuario
+      // registrado vería un instante la vista de invitado.
+      initialData: FirebaseAuth.instance.currentUser,
+      builder: (context, snapshot) {
+        final User? user = snapshot.data;
+
+        // Invitado: no se crea _RegisteredVault, así que no se lanza
+        // ninguna lectura del armario que las reglas rechazarían.
+        if (user == null || user.isAnonymous) {
+          return Scaffold(
+            appBar: AppBar(title: const Text("Bóveda personal")),
+            body: const GuestPrompt(
+              icon: Icons.inventory_2_outlined,
+              title: 'Tu armario te espera',
+              message: 'Crea una cuenta para guardar tus perfumes, '
+                  'saber cuánto te queda de cada uno y mostrarlos al mundo.',
+            ),
+          );
+        }
+
+        // key con el uid: si cambia la cuenta, Flutter tira el armario
+        // anterior y crea uno nuevo (initState se suscribe al nuevo uid).
+        return _RegisteredVault(key: ValueKey(user.uid));
+      },
+    );
+  }
 }
 
-class _VaultScreenState extends State<VaultScreen> {
+// El armario del usuario registrado (lo que antes era VaultScreen).
+class _RegisteredVault extends StatefulWidget {
+  const _RegisteredVault({super.key});
+
+  @override
+  State<_RegisteredVault> createState() => _RegisteredVaultState();
+}
+
+class _RegisteredVaultState extends State<_RegisteredVault> {
   final VaultService _vaultService = VaultService();
 
   // 1. Guardamos la suscripción al Stream
