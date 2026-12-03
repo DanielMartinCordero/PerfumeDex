@@ -16,11 +16,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   final PageController _pageController = PageController();
   int _currentPage = 0;
 
-  // Finalizar Onboarding: Guarda en preferencias y navega a Login
+  // Finalizar Onboarding: guarda en preferencias y entra al catálogo
+  // (ya hay sesión de invitado; el login se pide solo cuando hace falta)
   void _completeOnboarding() async {
     await PreferencesService.setNotFirstTime();
     if (!mounted) return;
-    context.go(AppRoutes.login);
+    context.go(AppRoutes.explore);
   }
 
   @override
