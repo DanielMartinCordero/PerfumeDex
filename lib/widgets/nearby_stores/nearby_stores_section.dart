@@ -10,6 +10,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../config/map_config.dart';
 import '../../models/nearby_store.dart';
 import '../../models/user_profile.dart';
+import '../../services/auth_service.dart';
 import '../../services/map_services/distance_ranking/distance_ranking.dart';
 import '../../services/map_services/location_service.dart';
 import '../../services/map_services/nearby_stores_service.dart';
@@ -66,8 +67,10 @@ class _NearbyStoresSectionState extends State<NearbyStoresSection> {
     super.initState();
     // Si ya se buscó en esta sesión (en este u otro perfume), se reutiliza
     // sin pedir nada: ni permiso, ni ubicación, ni red.
+    // Solo con cuenta: al invitado no se le recuerda la ubicación, así que
+    // en cada perfume vuelve a pedirla.
     final cached = _storesService.cached;
-    if (cached != null) {
+    if (cached != null && AuthService().isRegistered) {
       _result = cached;
       _status = _statusFor(cached);
       _startRanking(cached);
@@ -144,7 +147,8 @@ class _NearbyStoresSectionState extends State<NearbyStoresSection> {
       // Sin posición: miramos si el perfil guarda una zona que ofrecer.
       // La variable se declara fuera del try para poder usarla después.
       UserProfile? profile;
-      try {
+      // El invitado no tiene perfil ni zona guardada: ni se intenta leer.
+      if (AuthService().isRegistered) try {
         // Sin red, la lectura del perfil puede tardar bastante en rendirse.
         // Con el timeout, el mensaje de error sale como mucho en 5 s.
         profile = await _usersService
@@ -188,7 +192,8 @@ class _NearbyStoresSectionState extends State<NearbyStoresSection> {
   Future<void> _searchAt(LatLng position, {required bool saveZone}) async {
     try {
       final result = await _storesService.search(position);
-      if (saveZone) {
+      // El invitado no tiene perfil donde guardar la zona.
+      if (saveZone && AuthService().isRegistered) {
         // unawaited: no esperamos a que se guarde para enseñar el mapa.
         unawaited(_saveZone(position, result));
       }
