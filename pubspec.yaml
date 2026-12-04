@@ -82,6 +82,26 @@ flutter:
   assets:
     - assets/logo/
 
+  # Tipografías (licencia OFL, ver assets/fonts/OFL-*.txt). Instancias
+  # estáticas generadas desde las fuentes variables de github.com/google/fonts.
+  fonts:
+    - family: Montserrat
+      fonts:
+        - asset: assets/fonts/Montserrat-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Montserrat-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Montserrat-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Montserrat-Bold.ttf
+          weight: 700
+    - family: BodoniModa
+      fonts:
+        - asset: assets/fonts/BodoniModa-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/BodoniModa-Medium.ttf
+          weight: 500
+
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg

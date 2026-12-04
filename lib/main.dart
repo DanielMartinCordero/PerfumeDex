@@ -8,6 +8,8 @@ import 'firebase_options.dart';
 import 'routes/app_routes.dart';
 import 'services/app_check_services/app_check_service.dart';
 import 'services/preferences_service.dart';
+import 'theme/app_theme.dart';
+import 'theme/theme_controller.dart';
 
 Future<void> main() async {
   final binding = WidgetsFlutterBinding.ensureInitialized();
@@ -19,6 +21,7 @@ Future<void> main() async {
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await AppCheckService.init(); // antes de cualquier lectura de Firestore
   await PreferencesService.init();
+  ThemeController.instance.load(); // tema guardado (sistema, claro u oscuro)
 
   // 3. Espera a que Firebase recupere la sesión guardada. En web es
   //    asíncrono: sin esto, currentUser sería null un instante y se crearía
@@ -42,34 +45,16 @@ class PerfuviaApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp.router(
-      title: 'Perfuvia',
-      debugShowCheckedModeBanner: false, // Quita la banda roja de "DEBUG"
-      routerConfig: AppRoutes.appRouter,
-      theme: ThemeData(
-        // Genera la paleta de colores a partir de un morado intenso (deepPurple)
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-        useMaterial3: true,
-
-        // 1. AppBars (Barras superiores) moradas oscuras con texto blanco
-        appBarTheme: const AppBarTheme(
-          backgroundColor: Colors.deepPurple,
-          foregroundColor: Colors.white,
-          centerTitle: true, // Todos los títulos centrados por defecto
-        ),
-
-        // 2. Botones elevados (ElevatedButton) con fondo morado intenso
-        elevatedButtonTheme: ElevatedButtonThemeData(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.deepPurple,
-            foregroundColor: Colors.white, // Color del texto
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(
-                12,
-              ), // Bordes menos redondeados
-            ),
-          ),
-        ),
+    // Se reconstruye al cambiar de tema (ThemeController.setMode/toggle).
+    return ListenableBuilder(
+      listenable: ThemeController.instance,
+      builder: (context, _) => MaterialApp.router(
+        title: 'Perfuvia',
+        debugShowCheckedModeBanner: false, // Quita la banda roja de "DEBUG"
+        routerConfig: AppRoutes.appRouter,
+        theme: AppTheme.light,
+        darkTheme: AppTheme.dark,
+        themeMode: ThemeController.instance.mode,
       ),
     );
   }
