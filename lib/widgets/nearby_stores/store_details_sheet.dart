@@ -3,6 +3,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../config/map_config.dart';
 import '../../models/nearby_store.dart';
+import '../../theme/theme_context.dart';
 import '../../utils/distance_format.dart';
 
 /// Abre la ficha de [store] como una hoja que sube desde abajo.
@@ -121,7 +122,7 @@ class StoreDetailsSheet extends StatelessWidget {
                 Text(
                   "A ${formatDistance(store.distanceKm)}",
                   style: TextStyle(
-                    color: Colors.deepPurple,
+                    color: context.colors.primary,
                     fontWeight: FontWeight.w600,
                     fontSize: 16,
                   ),
@@ -138,8 +139,8 @@ class StoreDetailsSheet extends StatelessWidget {
               const SizedBox(height: 4),
               Text(
                 'Hoy · ${_formatSlots(hours[_todayIndex()])}',
-                style: const TextStyle(
-                  color: Colors.deepPurple,
+                style: TextStyle(
+                  color: context.colors.primary,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -193,7 +194,7 @@ class StoreDetailsSheet extends StatelessWidget {
             const SizedBox(height: 16),
             Text(
               'Datos © ${MapConfig.attributionText}',
-              style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
+              style: TextStyle(fontSize: 11, color: context.colors.onSurfaceVariant),
             ),
           ],
         ),
@@ -233,11 +234,11 @@ class _OpenChip extends StatelessWidget {
     final Color color;
     final String label;
     if(isOpen){
-      color = Colors.green.shade700;
+      color = context.brand.success;
       label = 'Abierto';
     }
     else{
-      color = Colors.red.shade700;
+      color = context.colors.error;
       label = 'Cerrado';
     }
 
@@ -266,7 +267,7 @@ class _OpenChip extends StatelessWidget {
   }
 }
 
-/// Dirección sobre fondo morado claro. Toda la tarjeta es pulsable.
+/// Dirección sobre fondo primaryContainer. Toda la tarjeta es pulsable.
 class _AddressCard extends StatelessWidget {
   final List<String> lines;
   final VoidCallback onTap;
@@ -279,7 +280,7 @@ class _AddressCard extends StatelessWidget {
     // al pulsar. La onda se dibuja sobre el Material más cercano, por eso el
     // color va en el Material y no en un Container de dentro.
     return Material(
-      color: Colors.deepPurple.shade50,
+      color: context.colors.primaryContainer,
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         onTap: onTap,
@@ -288,15 +289,18 @@ class _AddressCard extends StatelessWidget {
           padding: const EdgeInsets.all(14),
           child: Row(
             children: [
-              const Icon(Icons.place, color: Colors.deepPurple),
+              Icon(Icons.place, color: context.colors.onPrimaryContainer),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
                   lines.join('\n'),
-                  style: const TextStyle(height: 1.3),
+                  style: TextStyle(
+                    height: 1.3,
+                    color: context.colors.onPrimaryContainer,
+                  ),
                 ),
               ),
-              const Icon(Icons.chevron_right, color: Colors.deepPurple),
+              Icon(Icons.chevron_right, color: context.colors.onPrimaryContainer),
             ],
           ),
         ),
@@ -322,17 +326,19 @@ class _WeekPillsState extends State<_WeekPills> {
 
   @override
   Widget build(BuildContext context) {
+    // Se lee una vez fuera del bucle: los 7 días usan los mismos colores
+    final colors = context.colors;
     final pills = <Widget>[];
     for (var i = 0; i < 7; i++) {
       final isSelected = i == _selected;
       final isToday = i == _today;
       final isClosed = widget.hours[i].isEmpty;
 
-      Color textColor = Colors.deepPurple;
+      Color textColor = colors.onPrimaryContainer;
       if (isSelected) {
-        textColor = Colors.white;
+        textColor = colors.onPrimary;
       } else if (isClosed) {
-        textColor = Colors.grey.shade400;
+        textColor = colors.outline;
       }
 
       pills.add(
@@ -352,9 +358,9 @@ class _WeekPillsState extends State<_WeekPills> {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: isSelected ? Colors.deepPurple : Colors.deepPurple.shade50,
+              color: isSelected ? colors.primary : colors.primaryContainer,
               border: Border.all(
-                color: isToday ? Colors.deepPurple : Colors.transparent,
+                color: isToday ? colors.primary : Colors.transparent,
                 width: 2,
               ),
             ),
@@ -377,7 +383,6 @@ class _WeekPillsState extends State<_WeekPills> {
         const SizedBox(height: 10),
         Text(
           '${_dayNames[_selected]}: ${_formatSlots(widget.hours[_selected])}',
-          style: TextStyle(color: Colors.grey.shade800),
         ),
       ],
     );

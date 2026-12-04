@@ -7,6 +7,7 @@ import '../../../models/vault_item.dart';
 import '../../../services/photo_services/image_compression/image_compression.dart';
 import '../../../services/photo_services/photo_service.dart';
 import '../../../services/vault_service.dart';
+import '../../../theme/theme_context.dart';
 import 'photo_selector.dart';
 
 // Sección de la foto del frasco dentro del panel de edición: vista previa,
@@ -89,7 +90,7 @@ class _PhotoSectionState extends State<PhotoSection> {
                             icon: const Icon(Icons.delete_outline),
                             label: const Text('Quitar foto'),
                             style: TextButton.styleFrom(
-                              foregroundColor: Colors.red.shade700,
+                              foregroundColor: context.colors.error,
                             ),
                           ),
                       ],
@@ -101,7 +102,7 @@ class _PhotoSectionState extends State<PhotoSection> {
           const SizedBox(height: 8),
           Text(
             error,
-            style: TextStyle(color: Colors.red.shade700, fontSize: 13),
+            style: TextStyle(color: context.colors.error, fontSize: 13),
           ),
           if (_showSettingsButton)
             TextButton(
@@ -119,7 +120,7 @@ class _PhotoSectionState extends State<PhotoSection> {
       width: 96,
       height: 96,
       decoration: BoxDecoration(
-        color: Colors.grey.shade100,
+        color: context.colors.surfaceContainerHigh,
         borderRadius: BorderRadius.circular(16),
       ),
       clipBehavior: Clip.antiAlias, // recorta la foto con las esquinas
@@ -130,7 +131,7 @@ class _PhotoSectionState extends State<PhotoSection> {
               gaplessPlayback: true, // al cambiarla no parpadea en blanco
               errorBuilder: (context, error, stackTrace) => Icon(
                 Icons.broken_image_outlined,
-                color: Colors.grey.shade400,
+                color: context.colors.outline,
               ),
             )
           : Padding(
@@ -141,7 +142,7 @@ class _PhotoSectionState extends State<PhotoSection> {
                 webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
                 errorBuilder: (context, error, stackTrace) => Icon(
                   Icons.image_not_supported_outlined,
-                  color: Colors.grey.shade400,
+                  color: context.colors.outline,
                 ),
               ),
             ),

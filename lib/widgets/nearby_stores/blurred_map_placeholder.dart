@@ -3,6 +3,8 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import '../../theme/theme_context.dart';
+
 /// Un "mapa" dibujado y desenfocado que hace de fondo antes de buscar.
 ///
 /// Se dibuja con un CustomPainter a propósito: no carga teselas ni imágenes,
@@ -20,7 +22,9 @@ class BlurredMapPlaceholder extends StatelessWidget {
         ImageFiltered(
           imageFilter:
           ui.ImageFilter.blur(sigmaX: 5, sigmaY: 5, tileMode: TileMode.clamp), //5 de fuerza de desenfoque
-          child: const CustomPaint(painter: _FakeMapPainter()),
+          child: CustomPaint(
+            painter: _FakeMapPainter(pinColor: context.brand.mapMarker),
+          ),
         ),
         // Velo claro para que el contenido de encima se lea bien.
         ColoredBox(color: Colors.white.withValues(alpha: 0.35)),
@@ -31,7 +35,10 @@ class BlurredMapPlaceholder extends StatelessWidget {
 }
 
 class _FakeMapPainter extends CustomPainter {
-  const _FakeMapPainter();
+  // Color de los marcadores (el del tema; el resto del dibujo es fijo).
+  final Color pinColor;
+
+  const _FakeMapPainter({required this.pinColor});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -79,12 +86,13 @@ class _FakeMapPainter extends CustomPainter {
     canvas.drawLine(Offset(w * 0.2, 0), Offset(w * 0.45, h), avenue);
 
     // Marcadores.
-    final pin = Paint()..color = Colors.deepPurple;
+    final pin = Paint()..color = pinColor;
     for (final p in const [Offset(0.3, 0.35), Offset(0.52, 0.62), Offset(0.78, 0.3), Offset(0.88, 0.75)]) {
       canvas.drawCircle(Offset(p.dx * w, p.dy * h), 9, pin);
     }
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _FakeMapPainter oldDelegate) =>
+      oldDelegate.pinColor != pinColor;
 }

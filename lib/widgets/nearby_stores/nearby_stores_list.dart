@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../models/nearby_store.dart';
 import '../../services/map_services/distance_ranking/distance_ranking.dart';
+import '../../theme/theme_context.dart';
 import '../../utils/distance_format.dart';
 
 /// Lista "cerca de ti": las tiendas ordenadas por distancia, con el mismo
@@ -36,7 +37,7 @@ class NearbyStoresList extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             'Calculando distancias…',
-            style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+            style: TextStyle(fontSize: 12, color: context.colors.onSurfaceVariant),
           ),
         ],
       );
@@ -52,11 +53,11 @@ class NearbyStoresList extends StatelessWidget {
           contentPadding: EdgeInsets.zero,
           leading: CircleAvatar(
             radius: 16,
-            backgroundColor: Colors.deepPurple,
+            backgroundColor: context.colors.primary,
             child: Text(
               '${i + 1}',
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: context.colors.onPrimary,
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -68,8 +69,8 @@ class NearbyStoresList extends StatelessWidget {
           subtitle: _subtitle(store),
           trailing: Text(
             formatDistance(item.distanceKm),
-            style: const TextStyle(
-              color: Colors.deepPurple,
+            style: TextStyle(
+              color: context.colors.primary,
               fontWeight: FontWeight.w700,
             ),
           ),

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../theme/theme_context.dart';
+
 // Ventana pequeña que pregunta de dónde sacar la foto del frasco.
 // Solo devuelve la elección: quien la abre es el que llama a PhotoService.
 class PhotoSelector extends StatelessWidget {
@@ -66,8 +68,12 @@ class PhotoSelector extends StatelessWidget {
           children: [
             CircleAvatar(
               radius: 28,
-              backgroundColor: Colors.deepPurple.shade50,
-              child: Icon(icon, size: 28, color: Colors.deepPurple),
+              backgroundColor: context.colors.primaryContainer,
+              child: Icon(
+                icon,
+                size: 28,
+                color: context.colors.onPrimaryContainer,
+              ),
             ),
             const SizedBox(height: 8),
             Text(label),

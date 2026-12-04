@@ -15,6 +15,7 @@ import '../../services/map_services/distance_ranking/distance_ranking.dart';
 import '../../services/map_services/location_service.dart';
 import '../../services/map_services/nearby_stores_service.dart';
 import '../../services/users_service.dart';
+import '../../theme/theme_context.dart';
 import 'blurred_map_placeholder.dart';
 import 'nearby_stores_list.dart';
 import 'stores_map.dart';
@@ -279,7 +280,7 @@ class _NearbyStoresSectionState extends State<NearbyStoresSection> {
                 Expanded(
                   child: Text(
                     _footerText(_result!),
-                    style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                    style: TextStyle(fontSize: 12, color: context.colors.onSurfaceVariant),
                   ),
                 ),
                 if (_status == _Status.loaded) ...[
@@ -292,7 +293,7 @@ class _NearbyStoresSectionState extends State<NearbyStoresSection> {
                         textAlign: TextAlign.end,
                         style: TextStyle(
                           fontSize: 12,
-                          color: Colors.grey.shade600,
+                          color: context.colors.onSurfaceVariant,
                           decoration: TextDecoration.underline,
                         ),
                       ),

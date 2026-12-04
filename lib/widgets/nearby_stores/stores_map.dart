@@ -4,6 +4,7 @@ import 'package:latlong2/latlong.dart';
 
 import '../../config/map_config.dart';
 import '../../models/nearby_store.dart';
+import '../../theme/theme_context.dart';
 
 /// Mapa real (flutter_map + teselas de OpenStreetMap) con la posición del
 /// usuario y las perfumerías encontradas, numeradas de la más cercana a la
@@ -106,7 +107,7 @@ LatLng _mirror(LatLng point, LatLng center) {
   return LatLng(center.latitude - dLat, center.longitude - dLng);
 }
 
-/// Círculo morado con el número de la tienda.
+/// Círculo del color de marcador del tema con el número de la tienda.
 class _StoreMarker extends StatelessWidget {
   final int number;
   final VoidCallback onTap;
@@ -120,7 +121,7 @@ class _StoreMarker extends StatelessWidget {
       child: Container(
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: Colors.deepPurple,
+          color: context.brand.mapMarker,
           shape: BoxShape.circle,
           border: Border.all(color: Colors.white, width: 2),
           boxShadow: const [

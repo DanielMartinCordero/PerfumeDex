@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../models/vault_item.dart';
 import '../../services/vault_service.dart';
+import '../../theme/theme_context.dart';
+import '../../utils/app_snackbar.dart';
 import '../../utils/validators.dart';
 import 'vault_photo_section/photo_section.dart';
 
@@ -145,7 +147,8 @@ class _VaultEditSheetState extends State<VaultEditSheet> {
         ? null
         : _parseNumber(_remainingController.text) ?? capacity.toDouble();
 
-    SnackBar snackBar;
+    // Aviso que se enseñará al terminar (después de cerrar el panel)
+    void Function() showResult;
     try {
       final bool hasChanged = await _vaultService.updateVaultItem(
         widget.item,
@@ -156,33 +159,22 @@ class _VaultEditSheetState extends State<VaultEditSheet> {
       // Sin red, Firestore guarda el cambio en local pero el Future no
       // termina hasta que el servidor lo confirma: se deja de esperar a los 15 s
       ).timeout(const Duration(seconds: 15));
-      snackBar = (hasChanged || _photoChanged)
-          ? const SnackBar(
-              content: Text('Cambios guardados'),
-              backgroundColor: Colors.green,
-            )
-          : SnackBar(
-              content: const Text('No has cambiado ningún dato'),
-              backgroundColor: Colors.orange.shade800,
-            );
+      showResult = (hasChanged || _photoChanged)
+          ? () => AppSnackBar.successOn(messenger, 'Cambios guardados')
+          : () => AppSnackBar.warningOn(messenger, 'No has cambiado ningún dato');
     } on TimeoutException {
       // El cambio no se ha perdido: ya está en local y se subirá solo
-      snackBar = SnackBar(
-        content: const Text(
-          'Tiempo agotado: sin conexión. El cambio se guardará al volver la red',
-        ),
-        backgroundColor: Colors.orange.shade800,
+      showResult = () => AppSnackBar.warningOn(
+        messenger,
+        'Tiempo agotado: sin conexión. El cambio se guardará al volver la red',
       );
     } catch (e) {
-      snackBar = const SnackBar(
-        content: Text('Ha ocurrido un error'),
-        backgroundColor: Colors.red,
-      );
+      showResult = () => AppSnackBar.errorOn(messenger, 'Ha ocurrido un error');
     }
 
     // Cerramos primero: el panel taparía cualquier SnackBar
     if (mounted) navigator.pop();
-    messenger.showSnackBar(snackBar);
+    showResult();
   }
 
   // Volver a tocar el valor que ya está marcado quita la valoración
@@ -225,7 +217,7 @@ class _VaultEditSheetState extends State<VaultEditSheet> {
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.bold,
-                  color: Colors.grey.shade600,
+                  color: context.colors.onSurfaceVariant,
                   letterSpacing: 1.2,
                 ),
               ),
@@ -324,7 +316,7 @@ class _VaultEditSheetState extends State<VaultEditSheet> {
                         child: Icon(
                           _starIcon(star),
                           size: 32,
-                          color: Colors.amber.shade700,
+                          color: context.colors.tertiary,
                         ),
                       ),
                     ),
