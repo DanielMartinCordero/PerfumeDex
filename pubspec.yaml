@@ -125,6 +125,7 @@ flutter_launcher_icons:
 # Native splash screen: dart run flutter_native_splash:create
 flutter_native_splash:
   color: "#FFFFFF"
+  web: false
   image: assets/logo/perfuvia-logo.png
   color_dark: "#0B0E0F"
   image_dark: assets/logo/perfuvia-logo-dark.png
